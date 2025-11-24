@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+  <defs>
+    <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#9b7bb5;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#6b4c8a;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad2" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#b399cc;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#8b6ba8;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="grad3" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#a885bf;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#7a5a97;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Crista (parte superior) -->
+  <path d="M 400 80 L 350 140 L 330 100 L 300 160 L 280 120 L 250 180 L 230 140 L 200 200 L 180 160 L 150 220 L 400 220 Z" fill="#c8b3dd" opacity="0.9"/>
+  <path d="M 400 80 L 450 140 L 470 100 L 500 160 L 520 120 L 550 180 L 570 140 L 600 200 L 620 160 L 650 220 L 400 220 Z" fill="#b399cc" opacity="0.9"/>
+  
+  <!-- Parte principal do capacete (esquerda) -->
+  <path d="M 150 220 L 180 280 L 200 350 L 210 450 L 220 550 L 240 650 L 280 720 L 350 750 L 400 760 L 400 220 Z" fill="url(#grad1)"/>
+  
+  <!-- Parte principal do capacete (direita) -->
+  <path d="M 650 220 L 620 280 L 600 350 L 590 450 L 580 550 L 560 650 L 520 720 L 450 750 L 400 760 L 400 220 Z" fill="url(#grad2)"/>
+  
+  <!-- Parte frontal do capacete (polígonos geométricos) -->
+  <path d="M 400 220 L 350 280 L 320 350 L 310 420 L 300 500 L 320 580 L 360 650 L 400 680 Z" fill="#8b6ba8"/>
+  <path d="M 400 220 L 450 280 L 480 350 L 490 420 L 500 500 L 480 580 L 440 650 L 400 680 Z" fill="#9b7bb5"/>
+  
+  <!-- Abertura dos olhos (área escura) -->
+  <path d="M 320 350 L 310 420 L 300 500 L 320 480 L 340 450 L 350 400 Z" fill="#4a3a5a" opacity="0.8"/>
+  <path d="M 480 350 L 490 420 L 500 500 L 480 480 L 460 450 L 450 400 Z" fill="#4a3a5a" opacity="0.8"/>
+  
+  <!-- Nariz (proteção central) -->
+  <path d="M 380 420 L 400 380 L 420 420 L 410 500 L 400 520 L 390 500 Z" fill="#6b4c8a"/>
+  
+  <!-- Detalhes geométricos adicionais -->
+  <path d="M 350 280 L 320 350 L 340 320 Z" fill="#a885bf" opacity="0.7"/>
+  <path d="M 450 280 L 480 350 L 460 320 Z" fill="#c8b3dd" opacity="0.7"/>
+  
+  <!-- Parte inferior (queixo) -->
+  <path d="M 360 650 L 320 580 L 300 500 L 280 600 L 290 680 L 320 720 L 360 740 L 400 750 Z" fill="#7a5a97"/>
+  <path d="M 440 650 L 480 580 L 500 500 L 520 600 L 510 680 L 480 720 L 440 740 L 400 750 Z" fill="#8b6ba8"/>
+  
+  <!-- Bordas de destaque -->
+  <path d="M 400 220 L 380 240 L 400 260 L 420 240 Z" fill="#d4c4e3"/>
+  <ellipse cx="280" cy="300" rx="15" ry="25" fill="#d4c4e3" opacity="0.6"/>
+  <ellipse cx="520" cy="300" rx="15" ry="25" fill="#d4c4e3" opacity="0.6"/>
+  
+  <!-- Linhas de contorno decorativas -->
+  <path d="M 200 200 Q 150 400 220 650" stroke="#d4c4e3" stroke-width="3" fill="none" opacity="0.4"/>
+  <path d="M 600 200 Q 650 400 580 650" stroke="#d4c4e3" stroke-width="3" fill="none" opacity="0.4"/>
+</svg>

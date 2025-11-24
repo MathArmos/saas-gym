@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <path d="M32 14C32 14 28 16 28 20V24H36V20C36 16 32 14 32 14Z" fill="url(#grad5)"/>
+  <ellipse cx="32" cy="24" rx="14" ry="4" fill="url(#grad5)"/>
+  <path d="M18 24V44C18 48 22 52 32 52C42 52 46 48 46 44V24" fill="url(#grad5)"/>
+  <path d="M32 30L28 34L30 36L32 34L34 36L36 34L32 30Z" fill="#FFF" opacity="0.9"/>
+  <defs>
+    <linearGradient id="grad5" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+</svg>
