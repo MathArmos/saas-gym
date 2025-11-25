@@ -25,9 +25,10 @@ function Sidebar({children} : SidebarProps) {
     const menuItems = [
         { icon: "📊", label: "Dashboard", path: "/" },
         { icon: "👥", label: "Membros", path: "/membros" },
-        { icon: "🏆", label: "Treinadores", path: "/treinadores" },
-        { icon: "📅", label: "Agendamentos", path: "/agendamentos" },
         { icon: "💰", label: "Pagamentos", path: "/pagamentos" },
+        { icon: "💳", label: "Planos", path: "/planos" },
+        { icon: "🏆", label: "Treinadores", path: "/treinadores" },
+        { icon: "📅", label: "Agendamentos", path: "/agendamentos" },        
         { icon: "📈", label: "Relatórios", path: "/relatorios" },
         { icon: "⚙️", label: "Configurações", path: "/configuracoes" },
         { icon: "👤", label: "Perfil", path: "/perfil" },
