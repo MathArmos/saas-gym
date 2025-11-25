@@ -6,14 +6,26 @@ interface SidebarButtonProps {
 }
 
 export const SidebarButton = styled.button<SidebarButtonProps>`
-  width: 100%;
+  width: 80%;
   display: flex;
   align-items: center;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   gap: 12px;
   padding: 14px 24px;
-  background-color: ${props => props.isActive ? '#4F46E5' : 'transparent'};
-  color: ${props => props.isActive ? '#FFFFFF' : '#9CA3AF'};
+
+  background: ${({ isActive }) =>
+    isActive
+      ? 'linear-gradient(90deg, #6b5cff, #9f5cff, #ff7ee5)'
+      : 'transparent'};
+
+  box-shadow: ${({ isActive }) => 
+    isActive
+      ?'0 0 12px rgba(109, 89, 255, 0.4)'
+    : 'none'};
+
+  color: #FFFFFF;
   border: none;
+  border-radius: 8px;
   cursor: pointer;
   font-size: 16px;
   font-weight: 500;
@@ -21,7 +33,10 @@ export const SidebarButton = styled.button<SidebarButtonProps>`
   transition: all 0.2s ease;
 
   &:hover {
-    background-color: ${props => props.isActive ? '#4F46E5' : 'rgba(51, 65, 85, 0.5)'};
+    background: ${({ isActive }) =>
+      isActive
+        ? 'linear-gradient(90deg, #6b5cff, #9f5cff, #ff7ee5)' // mantém
+        : 'rgba(51, 65, 85, 0.5)'};
   }
 `;
 
