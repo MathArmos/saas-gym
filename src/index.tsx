@@ -8,6 +8,7 @@ import {
 
 import App from "./Pages/Home";
 import Login from "./Pages/Login";
+import Plan from "./Pages/Plan";
 import Layout from "./Components/Layout";
 
 const router = createBrowserRouter([
@@ -15,7 +16,7 @@ const router = createBrowserRouter([
         element: <Layout />,
         children: [
             { path: "/", element: <App /> },
-            { path: "/planos", element: <h1>Planos</h1> },
+            { path: "/planos", element: <Plan /> },
             { path: "/membros", element: <h1>Membros</h1> },
             { path: "/treinadores", element: <h1>Treinadores</h1> },
             { path: "/agendamentos", element: <h1>Agendamentos</h1> },
@@ -33,3 +34,4 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root') as HTMLElement).render(
     < RouterProvider router={router} />
 )
+

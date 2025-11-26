@@ -37,8 +37,6 @@ function Sidebar({children} : SidebarProps) {
 
     return (
         <SideBarContainer>
-    <img src={logo} width={100} style={{ marginBottom: '24px' }}/>
-    
     <div style={{ display: 'flex', flexDirection: 'column', gap: '13px' }}>
         {menuItems.map(item => (
             <Link to={item.path} key={item.path} style={{ textDecoration: "none" }}>
