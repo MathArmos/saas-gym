@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { GerenciarPlanosButton } from './style';
+import { Button } from '../../uikit';
 import {
   PopupOverlay,
   PopupContainer,
@@ -64,7 +64,7 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
 
   const handleSave = () => {
     // Validação básica
-    if (!id || !nome || !valorCentavos || !intervalo) {
+    if (!id || !nome || !valorCentavos || !intervalo || !categoria) {
       alert('Preencha todos os campos obrigatórios!');
       return;
     }
@@ -91,9 +91,10 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
 
   return (
     <>
-      <GerenciarPlanosButton onClick={handleOpenPopup}>
+      {/* ✅ USE O BUTTON DO UIKIT */}
+      <Button onClick={handleOpenPopup}>
         Gerenciar Planos
-      </GerenciarPlanosButton>
+      </Button>
 
       <PopupOverlay 
         isOpen={isPopupOpen} 
@@ -248,7 +249,7 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
 
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Categoria
+                Categoria*
               </label>
               <input 
                 type="text" 

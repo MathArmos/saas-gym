@@ -202,54 +202,6 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | '
   }}
 `;
 
-
-export const GerenciarPlanosButton = styled.button`
-  padding: 12px 24px;
-  min-width: 180px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #ffffff;
-  background-color: #007bff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-
-
-
-  &:hover {
-    background-color: #0056b3;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-    transform: translateY(-2px);
-  }
-  
-  /* Efeito de click */
-  &:active {
-    transform: translateY(0);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  }
-  
-  /* Estado desabilitado */
-  &:disabled {
-    background-color: #cccccc;
-    cursor: not-allowed;
-    opacity: 0.6;
-    
-    &:hover {
-      transform: none;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-  }
-  
-  /* Responsividade para mobile */
-  @media (max-width: 768px) {
-    width: 100%;
-    padding: 14px 20px;
-    font-size: 14px;
-  }
-`;
-
 // ADICIONE ESSES ESTILOS NO FINAL DO SEU style.ts EXISTENTE
 
 // ========================================
