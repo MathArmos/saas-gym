@@ -221,3 +221,159 @@ export const ConfirmPopupMessage = styled.p`
   margin: 0 0 24px 0;
   line-height: 1.5;
 `;
+
+
+// ========================================
+// 🔘 BOTÕES REUTILIZÁVEIS
+// ========================================
+
+export const Button = styled.button<{ 
+  variant?: 'primary' | 'secondary' | 'danger' | 'success';
+  size?: 'small' | 'medium' | 'large';
+  fullWidth?: boolean;
+}>`
+  padding: ${({ size }) => {
+    switch(size) {
+      case 'small': return '8px 16px';
+      case 'large': return '14px 32px';
+      default: return '12px 24px'; // medium
+    }
+  }};
+  
+  min-width: ${({ size }) => {
+    switch(size) {
+      case 'small': return '120px';
+      case 'large': return '200px';
+      default: return '180px'; // medium
+    }
+  }};
+  
+  width: ${({ fullWidth }) => fullWidth ? '100%' : 'auto'};
+  
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  
+  background-color: ${({ variant }) => {
+    switch(variant) {
+      case 'secondary': return '#6c757d';
+      case 'danger': return '#dc3545';
+      case 'success': return '#28a745';
+      default: return '#007bff'; // primary
+    }
+  }};
+
+  &:hover {
+    background-color: ${({ variant }) => {
+      switch(variant) {
+        case 'secondary': return '#5a6268';
+        case 'danger': return '#c82333';
+        case 'success': return '#218838';
+        default: return '#0056b3'; // primary
+      }
+    }};
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+  }
+  
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+  
+  &:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+    opacity: 0.6;
+    
+    &:hover {
+      transform: none;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+  }
+  
+  @media (max-width: 768px) {
+    width: ${({ fullWidth }) => fullWidth ? '100%' : 'auto'};
+    padding: 14px 20px;
+  }
+`;
+
+
+export const MainContent = styled.div`
+  background-color: #f8f9fa;
+  border-radius: 12px;
+  padding: 2rem;
+  margin: 1.5rem;
+  min-height: 85vh;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  display: flex;
+  flex-direction: column;
+  position: relative; 
+`;
+
+
+export const Container = styled.div`
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 24px;
+  flex: 1; // 
+  overflow-y: auto; 
+  max-height: calc(85vh - 200px); 
+  margin-bottom: 80px;  
+`;
+
+export const TitlePage = styled.h1`
+  font-size: 32px;
+  font-weight: bold;
+  color: #1e293b;
+  margin: 0 0 24px 0;
+  font-family: 'Poppins', sans-serif;
+`;
+
+
+export const TableHeader = styled.div`
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+  padding: 16px;
+  border-bottom: 2px solid #3b82f6;
+  position: sticky; 
+  top: 0;
+  background-color: #ffffff;
+  z-index: 10;
+`;
+
+export const HeaderItem = styled.div`
+  font-weight: 600;
+  color: #333;
+  text-align: left;
+`;
+
+export const TableRow = styled.div`
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 20px;
+  padding: 16px;
+  border-bottom: 1px solid #e0e0e0;
+  
+  &:hover {
+    background-color: #f5f5f5;
+  }
+`;
+
+export const DataItem = styled.div`
+  color: #666;
+  text-align: left;
+`;
+
+
+export const ButtonContainer = styled.div`
+  position: absolute;
+  bottom: 2rem;
+  left: 2rem;
+`;
