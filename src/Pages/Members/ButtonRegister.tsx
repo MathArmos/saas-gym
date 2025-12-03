@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '../../uikit';
+import { getPlanos } from '../../axios';
 import {
   PopupOverlay,
   PopupContainer,
@@ -10,9 +11,6 @@ import {
   PopupFooter,
   PopupButton
 } from '../../uikit';
-
-import '@fontsource/poppins/500.css';
-import '@fontsource/poppins/300.css';
 
 interface Member {
   id: string;
@@ -28,9 +26,17 @@ interface Member {
   gender: string;
   phone: string;
   email: string;
-  registrationDate: string; 
+  registrationDate: string;
   status: string;
   paymentMethod: string;
+}
+
+interface Plano {
+  id: string;
+  nome: string;
+  valorCentavos: string;
+  intervalo: string;
+  ativo?: string;
 }
 
 interface RegisterProps {
@@ -39,6 +45,8 @@ interface RegisterProps {
 
 const Register: React.FC<RegisterProps> = ({ onSave }) => {
   const [isPopupOpen, setIsPopupOpen] = useState(false);
+  const [planosDisponiveis, setPlanosDisponiveis] = useState<Plano[]>([]);
+  const [loadingPlanos, setLoadingPlanos] = useState(false);
 
   const [id, setId] = useState('');
   const [idTurnstile, setIdTurnstile] = useState('');
@@ -57,8 +65,31 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
   const [status, setStatus] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
 
-  const handleOpenPopup = () => {
+  const handleOpenPopup = async () => {
     setIsPopupOpen(true);
+    await carregarPlanos();
+  };
+
+  const carregarPlanos = async () => {
+    try {
+      setLoadingPlanos(true);
+      const planos = await getPlanos();
+      
+      const planosAtivos = planos.filter((p: Plano) => p.ativo === 'true');
+      
+      if (planosAtivos.length === 0) {
+        alert('⚠️ Nenhum plano cadastrado! Por favor, crie um plano primeiro.');
+        setIsPopupOpen(false);
+        return;
+      }
+      
+      setPlanosDisponiveis(planosAtivos);
+    } catch (error) {
+      console.error('Erro ao carregar planos:', error);
+      alert('Erro ao carregar planos disponíveis!');
+    } finally {
+      setLoadingPlanos(false);
+    }
   };
 
   const handleClosePopup = () => {
@@ -86,12 +117,11 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
   };
 
   const handleSave = () => {
-    if (!id || !name || !cpf || !phone || !email) {
+    if (!id || !name || !cpf || !idPlan || !phone || !email) {
       alert('Preencha todos os campos obrigatórios!');
       return;
     }
 
-    // ✅ Cria o objeto do membro
     const novoMembro: Member = {
       id,
       idTurnstile,
@@ -112,7 +142,6 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
     };
 
     onSave(novoMembro);
-
     setIsPopupOpen(false);
     limparFormulario();
   };
@@ -120,27 +149,20 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
   return (
     <>
       <Button onClick={handleOpenPopup}>
-        Cadastrar Membro
+        Cadastrar
       </Button>
 
-      <PopupOverlay 
-        isOpen={isPopupOpen} 
-        onClick={handleClosePopup}
-      >
-        <PopupContainer 
-          size="medium" 
-          onClick={(e) => e.stopPropagation()}
-        >
+      <PopupOverlay isOpen={isPopupOpen} onClick={handleClosePopup}>
+        <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
           <PopupHeader>
             <PopupTitle>Cadastrar Membro</PopupTitle>
-            <PopupCloseButton onClick={handleClosePopup}>
-              ×
-            </PopupCloseButton>
+            <PopupCloseButton onClick={handleClosePopup}>×</PopupCloseButton>
           </PopupHeader>
 
           <PopupBody>
             <p>Preencha os dados do novo membro.</p>
 
+            {/* ID */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 ID *
@@ -160,44 +182,41 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
               />
             </div>
 
+            {/* SELECT DE PLANO */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                ID Catraca
+                Plano * {loadingPlanos && '(Carregando...)'}
               </label>
-              <input 
-                type="text" 
-                placeholder="ID da catraca"
-                value={idTurnstile}
-                onChange={(e) => setIdTurnstile(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                ID Plano
-              </label>
-              <input 
-                type="text" 
-                placeholder="ID do plano"
+              <select
                 value={idPlan}
                 onChange={(e) => setIdPlan(e.target.value)}
+                disabled={loadingPlanos}
                 style={{
                   width: '100%',
                   padding: '10px',
                   borderRadius: '6px',
                   border: '1px solid #ddd',
-                  fontSize: '14px'
+                  fontSize: '14px',
+                  backgroundColor: loadingPlanos ? '#f5f5f5' : '#ffffff',
+                  cursor: loadingPlanos ? 'not-allowed' : 'pointer'
                 }}
-              />
+              >
+                <option value="">Selecione um plano</option>
+                {planosDisponiveis.map((plano) => (
+                  <option key={plano.id} value={plano.id}>
+                    {plano.nome} - R$ {(parseInt(plano.valorCentavos) / 100).toFixed(2)} / {plano.intervalo}
+                  </option>
+                ))}
+              </select>
+              
+              {planosDisponiveis.length === 0 && !loadingPlanos && (
+                <p style={{ color: '#dc3545', fontSize: '12px', marginTop: '4px' }}>
+                  ⚠️ Nenhum plano disponível. Crie um plano primeiro!
+                </p>
+              )}
             </div>
 
+            {/* Nome */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 Nome Completo *
@@ -217,7 +236,7 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
               />
             </div>
 
-
+            {/* CPF */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 CPF *
@@ -237,119 +256,7 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
               />
             </div>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                CEP
-              </label>
-              <input 
-                type="text" 
-                placeholder="00000-000"
-                value={cep}
-                onChange={(e) => setCep(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Bairro
-              </label>
-              <input 
-                type="text" 
-                placeholder="Nome do bairro"
-                value={neighborhood}
-                onChange={(e) => setNeighborhood(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Rua
-              </label>
-              <input 
-                type="text" 
-                placeholder="Nome da rua"
-                value={street}
-                onChange={(e) => setStreet(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Número
-              </label>
-              <input 
-                type="text" 
-                placeholder="Número da casa"
-                value={number}
-                onChange={(e) => setNumber(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Data de Nascimento
-              </label>
-              <input 
-                type="date" 
-                value={dataBirth}
-                onChange={(e) => setDataBirth(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Gênero
-              </label>
-              <input 
-                type="text" 
-                placeholder="Masculino, Feminino, Outro"
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
+            {/* Telefone */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 Telefone *
@@ -369,6 +276,7 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
               />
             </div>
 
+            {/* Email */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 Email *
@@ -388,24 +296,7 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
               />
             </div>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Data de Cadastro
-              </label>
-              <input 
-                type="date" 
-                value={registrationDate}
-                onChange={(e) => setRegistrationDate(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
-                }}
-              />
-            </div>
-
+            {/* Status */}
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
                 Status
@@ -427,13 +318,13 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
 
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Método de Pagamento
+                Id Catraca *
               </label>
               <input 
                 type="text" 
-                placeholder="Cartão, Dinheiro, PIX"
-                value={paymentMethod}
-                onChange={(e) => setPaymentMethod(e.target.value)}
+                placeholder="Número"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
                 style={{
                   width: '100%',
                   padding: '10px',
@@ -443,13 +334,95 @@ const Register: React.FC<RegisterProps> = ({ onSave }) => {
                 }}
               />
             </div>
+
+            <div style={{ marginTop: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
+                Data de nascimento
+              </label>
+              <input 
+                type="text" 
+                placeholder="01/02/1999"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  border: '1px solid #ddd',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+
+            <div style={{ marginTop: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
+                Gender
+              </label>
+              <input 
+                type="text" 
+                placeholder="Masculino, Feminino"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  border: '1px solid #ddd',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+
+            <div style={{ marginTop: '16px' }}>
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
+                Data da matrícula
+              </label>
+              <input 
+                type="text" 
+                placeholder="01/02/1998"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  border: '1px solid #ddd',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+
+            <div style={{ marginTop: '16px' }}> 
+              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
+                Forma de pagamento
+              </label>
+              <input 
+                type="text" 
+                placeholder="Pix, débito, crédito"
+                value={status}
+                onChange={(e) => setStatus(e.target.value)}
+                style={{
+                  width: '100%',
+                  padding: '10px',
+                  borderRadius: '6px',
+                  border: '1px solid #ddd',
+                  fontSize: '14px'
+                }}
+              />
+            </div>
+
+
           </PopupBody>
 
           <PopupFooter>
             <PopupButton variant="secondary" onClick={handleClosePopup}>
               Cancelar
             </PopupButton>
-            <PopupButton variant="primary" onClick={handleSave}>
+            <PopupButton 
+              variant="primary" 
+              onClick={handleSave}
+              disabled={planosDisponiveis.length === 0}
+            >
               Salvar
             </PopupButton>
           </PopupFooter>
