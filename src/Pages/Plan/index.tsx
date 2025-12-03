@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react'; 
 import GerenciarPlanos from './GerenciarPlanos';
+import { getPlanos, createPlano } from '../../axios';
 import { 
   EmptyStateIcon, 
   EmptyStateTitle, 
@@ -16,7 +17,6 @@ import {
 
 import { MainContent, TitlePage, Container, ButtonContainer } from '../../uikit';
 
-
 interface Plano {
   id: string;
   nome: string;
@@ -30,9 +30,36 @@ interface Plano {
 
 const Plan: React.FC = () => {
   const [planos, setPlanos] = useState<Plano[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const handleAdicionarPlano = (novoPlano: Plano) => {
-    setPlanos([...planos, novoPlano]);
+  // ✅ Busca planos ao carregar o componente
+  useEffect(() => {
+    carregarPlanos();
+  }, []);
+
+  const carregarPlanos = async () => {
+    try {
+      setLoading(true);
+      const dados = await getPlanos();
+      setPlanos(dados);
+    } catch (error) {
+      console.error('Erro ao carregar planos:', error);
+      alert('Erro ao carregar planos!');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ✅ Salva no backend quando adiciona
+  const handleAdicionarPlano = async (novoPlano: Plano) => {
+    try {
+      const planoSalvo = await createPlano(novoPlano);
+      setPlanos([...planos, planoSalvo]);
+      alert('Plano criado com sucesso!');
+    } catch (error) {
+      console.error('Erro ao criar plano:', error);
+      alert('Erro ao criar plano!');
+    }
   };
 
   const formatarValor = (centavos: string) => {
@@ -40,10 +67,18 @@ const Plan: React.FC = () => {
     return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   };
 
+  // ✅ Loading state
+  if (loading) {
+    return (
+      <MainContent>
+        <TitlePage>Carregando...</TitlePage>
+      </MainContent>
+    );
+  }
+
   return (
     <MainContent>
       {planos.length === 0 ? (
-        // Estado vazio - Primeira vez (centralizado no Container)
         <Container style={{ 
           display: 'flex', 
           flexDirection: 'column', 
@@ -61,7 +96,6 @@ const Plan: React.FC = () => {
           </div>
         </Container>
       ) : (
-        // Quando já tem planos criados
         <>
           <TitlePage>Planos da Academia</TitlePage>
           
