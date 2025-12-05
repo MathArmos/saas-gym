@@ -1,17 +1,25 @@
 import React, { useState, useEffect } from "react";
-import { getMembros, createMembro, getPlanos } from "../../axios";
+import { getMembros, createMembro, getPlanos, updateMembro, deleteMembro } from "../../axios";
+import { FiEdit2, FiArchive, FiTrash2, FiSearch } from 'react-icons/fi';
 import { 
     Container, 
     HeaderItem,
     TableHeader, 
     TitlePage,
-    TableRow,
     DataItem,
     ButtonContainer,
-    MainContent
+    MainContent,
+    ActionsContainer,
+    ActionButton,
+    SearchContainer,
+    SearchInput,
+    SearchIcon,
+    Button
 } from "../../uikit";
 
-import Register from "./ButtonRegister";
+import { TableRow } from "./style";
+import CreateMemberModal from "./Button/CreateMemberModal";
+import EditMemberModal from "./Button/EditMemberModal";
 
 interface Member {
   id: string;
@@ -36,8 +44,13 @@ function Members() {
     const [membros, setMembros] = useState<any[]>([]);
     const [planos, setPlanos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
+    const [searchTerm, setSearchTerm] = useState('');
+    
+    // Estados para modais
+    const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+    const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+    const [membroEditando, setMembroEditando] = useState<Member | null>(null);
 
-    // ✅ Busca membros e planos ao carregar
     useEffect(() => {
         carregarDados();
     }, []);
@@ -59,7 +72,6 @@ function Members() {
         }
     };
 
-    // ✅ Função para adicionar novo membro
     const handleAdicionarMembro = async (novoMembro: Member) => {
         try {
             const membroSalvo = await createMembro(novoMembro);
@@ -71,11 +83,58 @@ function Members() {
         }
     };
 
-    // ✅ Função para buscar nome do plano pelo ID
+    const handleEditar = (membro: any) => {
+        setMembroEditando(membro);
+        setIsEditModalOpen(true);
+    };
+
+    const handleSalvarEdicao = async (membroAtualizado: Member) => {
+        try {
+            await updateMembro(membroAtualizado.id, membroAtualizado);
+            await carregarDados();
+            alert('Membro atualizado com sucesso!');
+        } catch (error) {
+            console.error('Erro ao atualizar:', error);
+            alert('Erro ao atualizar membro!');
+        }
+    };
+
+    const handleArquivar = async (membro: any) => {
+        if (window.confirm(`Arquivar ${membro.name}?`)) {
+            try {
+                await updateMembro(membro.id, { ...membro, status: 'Arquivado' });
+                await carregarDados();
+                alert('Membro arquivado com sucesso!');
+            } catch (error) {
+                console.error('Erro ao arquivar:', error);
+                alert('Erro ao arquivar membro!');
+            }
+        }
+    };
+
+    const handleExcluir = async (membro: any) => {
+        if (window.confirm(`Tem certeza que deseja excluir ${membro.name}?`)) {
+            try {
+                await deleteMembro(membro.id);
+                setMembros(membros.filter(m => m.id !== membro.id));
+                alert('Membro excluído com sucesso!');
+            } catch (error) {
+                console.error('Erro ao excluir:', error);
+                alert('Erro ao excluir membro!');
+            }
+        }
+    };
+
     const getNomePlano = (idPlan: string) => {
         const plano = planos.find((p: any) => p.id === idPlan);
         return plano ? plano.nome : 'Sem plano';
     };
+
+    const membrosFiltrados = membros.filter(membro =>
+        membro.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        getNomePlano(membro.idPlan).toLowerCase().includes(searchTerm.toLowerCase()) ||
+        membro.status.toLowerCase().includes(searchTerm.toLowerCase())
+    );
 
     if (loading) {
         return (
@@ -90,30 +149,85 @@ function Members() {
             <TitlePage>Membros</TitlePage>
             
             <Container>
+                <SearchContainer>
+                    <SearchIcon>
+                        <FiSearch />
+                    </SearchIcon>
+                    <SearchInput
+                        type="text"
+                        placeholder="Procurar por nome, plano ou status..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                    />
+                </SearchContainer>
+
                 <TableHeader>
                     <HeaderItem>Nome</HeaderItem>
                     <HeaderItem>Plano</HeaderItem>
                     <HeaderItem>Status</HeaderItem>
+                    <HeaderItem style={{ width: '120px' }}></HeaderItem>
                 </TableHeader>
 
-                {membros.length === 0 ? (
+                {membrosFiltrados.length === 0 ? (
                     <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
-                        Nenhum membro cadastrado ainda.
+                        {searchTerm ? 'Nenhum resultado encontrado.' : 'Nenhum membro cadastrado ainda.'}
                     </div>
                 ) : (
-                    membros.map((membro: any) => (
+                    membrosFiltrados.map((membro: any) => (
                         <TableRow key={membro.id}>
                             <DataItem>{membro.name}</DataItem>
                             <DataItem>{getNomePlano(membro.idPlan)}</DataItem>
                             <DataItem>{membro.status}</DataItem>
+                            
+                            <ActionsContainer className="actions">
+                                <ActionButton 
+                                    variant="edit" 
+                                    onClick={() => handleEditar(membro)}
+                                    title="Editar"
+                                >
+                                    <FiEdit2 />
+                                </ActionButton>
+                                
+                                <ActionButton 
+                                    variant="archive" 
+                                    onClick={() => handleArquivar(membro)}
+                                    title="Arquivar"
+                                >
+                                    <FiArchive />
+                                </ActionButton>
+                                
+                                <ActionButton 
+                                    variant="delete" 
+                                    onClick={() => handleExcluir(membro)}
+                                    title="Excluir"
+                                >
+                                    <FiTrash2 />
+                                </ActionButton>
+                            </ActionsContainer>
                         </TableRow>
                     ))
                 )}
             </Container>
 
             <ButtonContainer>
-                <Register onSave={handleAdicionarMembro} />
+                <Button onClick={() => setIsCreateModalOpen(true)}>Cadastrar</Button>
             </ButtonContainer>
+
+            <CreateMemberModal
+                isOpen={isCreateModalOpen}
+                onClose={() => setIsCreateModalOpen(false)}
+                onSave={handleAdicionarMembro}
+            />
+
+            <EditMemberModal
+                isOpen={isEditModalOpen}
+                member={membroEditando}
+                onClose={() => {
+                    setIsEditModalOpen(false);
+                    setMembroEditando(null);
+                }}
+                onSave={handleSalvarEdicao}
+            />
         </MainContent>
     )
 };

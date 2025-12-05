@@ -1,4 +1,8 @@
+import React from 'react';
 import styled from 'styled-components';
+
+
+import { FiEdit, FiArchive, FiTrash, FiSearch } from "react-icons/fi"
 
 // Overlay - fundo escuro atrás do pop-up
 export const PopupOverlay = styled.div<{ isOpen: boolean }>`
@@ -354,17 +358,6 @@ export const HeaderItem = styled.div`
   text-align: left;
 `;
 
-export const TableRow = styled.div`
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  gap: 20px;
-  padding: 16px;
-  border-bottom: 1px solid #e0e0e0;
-  
-  &:hover {
-    background-color: #f5f5f5;
-  }
-`;
 
 export const DataItem = styled.div`
   color: #666;
@@ -376,4 +369,123 @@ export const ButtonContainer = styled.div`
   position: absolute;
   bottom: 2rem;
   left: 2rem;
+`;
+
+// ========================================
+// 🎯 AÇÕES NA LINHA (Editar, Arquivar, Excluir)
+// ========================================
+
+export const ActionsContainer = styled.div`
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+`;
+
+export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'delete' }>`
+  background: ${({ variant }) => variant === 'edit' ? '#007bff' : 'transparent'};
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  ${({ variant }) => variant === 'edit' ? `
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    
+    &:hover {
+      background: #0056b3;
+      transform: scale(1.1);
+    }
+    
+    svg {
+      color: #ffffff;
+      font-size: 16px;
+    }
+  ` : `
+    padding: 6px;
+    
+    &:hover {
+      transform: scale(1.2);
+    }
+    
+    svg {
+      color: #6c757d;
+      font-size: 18px;
+      
+      &:hover {
+        color: ${variant === 'delete' ? '#dc3545' : '#495057'};
+      }
+    }
+  `}
+`;
+
+export const SearchContainer = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  background: #ffffff;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+`;
+
+export const SearchInput = styled.input`
+  flex: 1;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  color: #333;
+  
+  &::placeholder {
+    color: #999;
+  }
+`;
+
+export const SearchIcon = styled.div`
+  color: #999;
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+`;
+
+
+export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | 'info' }>`
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  
+  ${({ variant }) => {
+    switch (variant) {
+      case 'success':
+        return `
+          background: #d1fae5;
+          color: #065f46;
+        `;
+      case 'warning':
+        return `
+          background: #fef3c7;
+          color: #92400e;
+        `;
+      case 'error':
+        return `
+          background: #fee2e2;
+          color: #991b1b;
+        `;
+      case 'info':
+      default:
+        return `
+          background: #dbeafe;
+          color: #1e40af;
+        `;
+    }
+  }}
 `;
