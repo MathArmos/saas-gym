@@ -1,6 +1,20 @@
 import React, { useState, useEffect } from "react";
-import { getMembros, createMembro, getPlanos, updateMembro, deleteMembro } from "../../axios";
-import { FiEdit2, FiArchive, FiTrash2, FiSearch } from 'react-icons/fi';
+
+import { 
+    getMembros, 
+    createMembro, 
+    getPlanos, 
+    updateMembro, 
+    deleteMembro 
+} from "../../axios";
+
+import { 
+    FiEdit2, 
+    FiArchive, 
+    FiTrash2, 
+    FiSearch 
+
+} from 'react-icons/fi';
 import { 
     Container, 
     HeaderItem,
@@ -20,6 +34,7 @@ import {
 import { TableRow } from "./style";
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
+import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
 
 interface Member {
   id: string;
@@ -45,6 +60,8 @@ function Members() {
     const [planos, setPlanos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [showConfirmDelete, setShowConfirmDelete] = useState(false);
+    const [membroParaExcluir, setMembroParaExcluir] = useState<any>(null);
     
     // Estados para modais
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -113,17 +130,23 @@ function Members() {
     };
 
     const handleExcluir = async (membro: any) => {
-        if (window.confirm(`Tem certeza que deseja excluir ${membro.name}?`)) {
+        setMembroEditando(membro);
+        setShowConfirmDelete(true);
+    };
+
+    const confirmarExclusao = async () => {
+        if(membroParaExcluir) {
             try {
-                await deleteMembro(membro.id);
-                setMembros(membros.filter(m => m.id !== membro.id));
-                alert('Membro excluído com sucesso!');
+                await deleteMembro(membroParaExcluir.id);
+                setMembros(membros.filter(m => m.id !== membroParaExcluir.id));
+                alert('Membro excluido com sucesso');
             } catch (error) {
                 console.error('Erro ao excluir:', error);
-                alert('Erro ao excluir membro!');
+                alert('Erro ao excluir membro!')
             }
         }
-    };
+        setShowConfirmDelete(false);
+    }
 
     const getNomePlano = (idPlan: string) => {
         const plano = planos.find((p: any) => p.id === idPlan);
@@ -228,6 +251,17 @@ function Members() {
                 }}
                 onSave={handleSalvarEdicao}
             />
+
+            <ConfirmModal
+      isOpen={showConfirmDelete}
+      title="Confirmar Exclusão"
+      message={`Tem certeza que deseja excluir ${membroParaExcluir?.name}?`}
+      confirmText="Sim, excluir"
+      cancelText="Cancelar"
+      variant="danger"
+      onConfirm={confirmarExclusao}
+      onCancel={() => setShowConfirmDelete(false)}
+    />
         </MainContent>
     )
 };

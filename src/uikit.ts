@@ -1,9 +1,6 @@
 import React from 'react';
 import styled from 'styled-components';
 
-
-import { FiEdit, FiArchive, FiTrash, FiSearch } from "react-icons/fi"
-
 // Overlay - fundo escuro atrás do pop-up
 export const PopupOverlay = styled.div<{ isOpen: boolean }>`
   display: ${props => props.isOpen ? 'flex' : 'none'};
@@ -309,7 +306,7 @@ export const Button = styled.button<{
 
 
 export const MainContent = styled.div`
-  background-color: #f8f9fa;
+  background-color: #F8F9FC;
   border-radius: 12px;
   padding: 2rem;
   margin: 1.5rem;
@@ -322,7 +319,7 @@ export const MainContent = styled.div`
 
 
 export const Container = styled.div`
-  background-color: #ffffff;
+  background-color: #F8F9FC;
   border-radius: 8px;
   padding: 24px;
   flex: 1; // 
@@ -488,4 +485,29 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | '
         `;
     }
   }}
+`;
+
+export const ConfirmModalIcon = styled.div<{ type?:'danger' | 'warning' | 'info'}>`
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: 16px;
+
+  ${({ type }) => {
+    switch(type) {
+      case 'danger':
+        return 'color: #dc3545'
+      case 'warning':
+        return 'color: #ffc108'
+      case 'info':
+        return 'color: #007bff';
+    }
+  }}
+`;
+
+export const ConfirmModalMessage = styled.p`
+  text-align: center;
+  font-size: 16px;
+  color: #555;
+  margin-bottom: 24px;
+  line-height: 1.6;
 `;
