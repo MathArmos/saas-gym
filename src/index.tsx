@@ -1,5 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
+import { ThemeProvider } from './contexts/ThemeContext'; // ✅ Import do Context
 
 import {
     createBrowserRouter,
@@ -27,12 +28,11 @@ const router = createBrowserRouter([
             { path: "/perfil", element: <h1>Perfil</h1> },
         ]
     },
-
-
     { path: "/login", element: <Login /> }
-])
+]);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-    < RouterProvider router={router} />
-)
-
+    <ThemeProvider>  
+        <RouterProvider router={router} />
+    </ThemeProvider>
+);

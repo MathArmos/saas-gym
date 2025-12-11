@@ -16,7 +16,7 @@ interface ConfirmModalProps {
   message: string;           
   confirmText?: string;      
   cancelText?: string;       
-  variant?: 'danger' | 'info'; 
+  variant?: 'primary' | 'secondary' | 'danger' | 'warning'; 
   onConfirm: () => void;     
   onCancel: () => void;      
 }

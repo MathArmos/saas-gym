@@ -1,26 +1,16 @@
-import { Outlet } from "react-router-dom";
-import {Link, useLocation} from "react-router-dom";
-
-import logo from "../../Assets/Images/logo.svg"
-
+import { Link, useLocation } from "react-router-dom";
+import { useTheme } from "../../contexts/ThemeContext";
+import { StyledButton } from "../Button/style";
 import { 
-    SideBarContainer
+    SideBarContainer, 
+    Logo,
+    Nav, 
+    ThemeToggleContainer 
 } from "./style";
 
-import { 
-    SidebarButton, 
-    SidebarButtonIcon, 
-    SidebarButtonLabel 
-} from "../Button/style";
-import type { ReactNode } from "react";
-
-type SidebarProps = {
-    children?: ReactNode;
-};
-
-function Sidebar({children} : SidebarProps) {
-
+function Sidebar() {
     const { pathname } = useLocation();
+    const { theme, toggleTheme } = useTheme();
 
     const menuItems = [
         { icon: "📊", label: "Dashboard", path: "/" },
@@ -34,20 +24,52 @@ function Sidebar({children} : SidebarProps) {
         { icon: "👤", label: "Perfil", path: "/perfil" },
     ];
 
-
     return (
         <SideBarContainer>
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '13px' }}>
-        {menuItems.map(item => (
-            <Link to={item.path} key={item.path} style={{ textDecoration: "none" }}>
-                <SidebarButton isActive={pathname === item.path}>
-                    <SidebarButtonIcon>{item.icon}</SidebarButtonIcon>
-                    <SidebarButtonLabel>{item.label}</SidebarButtonLabel>
-                </SidebarButton>
-            </Link>
-        ))}
-    </div>
-</SideBarContainer>
+            {/* Logo */}
+            <Logo>
+                <div className="logo-icon">
+                    <span>💪</span>
+                </div>
+                <span className="logo-text">ACADEMIA EXEMPLO</span>
+            </Logo>
+
+            {/* Menu Items */}
+            <Nav>
+                {menuItems.map(item => (
+                    <Link 
+                        to={item.path} 
+                        key={item.path} 
+                        style={{ textDecoration: "none" }}
+                    >
+                        <StyledButton 
+                            variant="sidebar"
+                            isActive={pathname === item.path}
+                            fullWidth
+                        >
+                            <span className="button-icon">{item.icon}</span>
+                            <span className="button-label">{item.label}</span>
+                        </StyledButton>
+                    </Link>
+                ))}
+            </Nav>
+
+            {/* Theme Toggle */}
+            <ThemeToggleContainer>
+                <StyledButton 
+                    variant="sidebar" 
+                    fullWidth 
+                    onClick={toggleTheme}
+                >
+                    <span className="button-icon">
+                        {theme.name === 'dark' ? '☀️' : '🌙'}
+                    </span>
+                    <span className="button-label">
+                        {theme.name === 'dark' ? 'Light Mode' : 'Dark Mode'}
+                    </span>
+                </StyledButton>
+            </ThemeToggleContainer>
+        </SideBarContainer>
     );
 }
 

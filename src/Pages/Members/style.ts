@@ -1,15 +1,16 @@
-import styled from "styled-components";
+import styled from 'styled-components';
 
-export const TableRow = styled.div<{ columns?: string }>`
+export const TableRow = styled.div`
   display: grid;
-  grid-template-columns: ${({ columns }) => columns || '2fr 1fr 1fr auto'};
+  grid-template-columns: 2fr 1fr 1fr auto;
   gap: 20px;
   padding: 16px;
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid ${({ theme }) => theme.border};
   align-items: center;
+  transition: background 0.2s ease;
   
   &:hover {
-    background-color: #f5f5f5;
+    background-color: ${({ theme }) => theme.moduleBg};
     
     .actions {
       opacity: 1;

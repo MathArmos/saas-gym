@@ -1,6 +1,7 @@
 import Sidebar from "../../Components/Sidebar";
 import { Outlet } from "react-router-dom";
-import { ContentArea, LayoutContainer } from "./style";
+import { LayoutContainer, ContentArea } from "./style";
+
 
 export default function Layout() {
   return (

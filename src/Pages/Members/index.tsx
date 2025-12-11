@@ -62,6 +62,8 @@ function Members() {
     const [searchTerm, setSearchTerm] = useState('');
     const [showConfirmDelete, setShowConfirmDelete] = useState(false);
     const [membroParaExcluir, setMembroParaExcluir] = useState<any>(null);
+    const [showConfirmArchive, setShowConfirmArchive] = useState(false);
+    const [membroParaArquivar, setMembroParaArquivar] = useState<any>(null);
     
     // Estados para modais
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
@@ -117,17 +119,25 @@ function Members() {
     };
 
     const handleArquivar = async (membro: any) => {
-        if (window.confirm(`Arquivar ${membro.name}?`)) {
+        setMembroParaArquivar(membro);
+        setShowConfirmArchive(true);
+    };
+
+    const confirmarArquivamento = async () => {
+        if(membroParaArquivar) {
             try {
-                await updateMembro(membro.id, { ...membro, status: 'Arquivado' });
-                await carregarDados();
-                alert('Membro arquivado com sucesso!');
+                await updateMembro(membroParaArquivar.id, {
+                    ...membroParaArquivar,
+                    status: 'Arquivado'
+                });
+                await('Membro arquivado com sucesso!');
             } catch (error) {
-                console.error('Erro ao arquivar:', error);
+                console.error('Erro ao arquivar', error);
                 alert('Erro ao arquivar membro!');
             }
         }
-    };
+        setShowConfirmArchive(false);
+    } 
 
     const handleExcluir = async (membro: any) => {
         setMembroEditando(membro);
@@ -252,7 +262,7 @@ function Members() {
                 onSave={handleSalvarEdicao}
             />
 
-            <ConfirmModal
+    <ConfirmModal
       isOpen={showConfirmDelete}
       title="Confirmar Exclusão"
       message={`Tem certeza que deseja excluir ${membroParaExcluir?.name}?`}
@@ -262,7 +272,19 @@ function Members() {
       onConfirm={confirmarExclusao}
       onCancel={() => setShowConfirmDelete(false)}
     />
-        </MainContent>
+
+    <ConfirmModal
+      isOpen={showConfirmArchive}
+      title="Confirmar Arquivamento"
+      message={`Tem certeza que deseja arquivar ${membroParaArquivar?.name}?`}
+      confirmText="Sim, arquivar"
+      cancelText="Cancelar"
+      variant="warning"  
+      onConfirm={confirmarArquivamento}
+      onCancel={() => setShowConfirmArchive(false)}
+    />
+
+    </MainContent>
     )
 };
 

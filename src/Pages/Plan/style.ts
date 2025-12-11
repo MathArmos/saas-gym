@@ -58,7 +58,7 @@ export const StatLabel = styled.div`
 // ========================================
 
 export const Card = styled.div<{ padding?: string }>`
-  background: #ffffff;
+  background: black;
   padding: ${({ padding }) => padding || '24px'};
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);

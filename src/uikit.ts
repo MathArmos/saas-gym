@@ -141,7 +141,7 @@ export const PopupFooter = styled.div`
 `;
 
 // Botões do Pop-up
-export const PopupButton = styled.button<{ variant?: 'primary' | 'secondary' | 'danger' }>`
+export const PopupButton = styled.button<{ variant?: 'primary' | 'secondary' | 'danger' | 'warning' }>`
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 600;
@@ -170,6 +170,15 @@ export const PopupButton = styled.button<{ variant?: 'primary' | 'secondary' | '
           
           &:hover {
             background-color: #c82333;
+          }
+        `;
+      case 'warning':
+        return `
+          background-color: #ffc107;
+          color: #212529;
+
+          &:hover {
+          background-color: #e0a800;
           }
         `;
       default: // secondary
@@ -306,32 +315,35 @@ export const Button = styled.button<{
 
 
 export const MainContent = styled.div`
-  background-color: #F8F9FC;
+  background-color: ${({theme}) => theme.background};
   border-radius: 12px;
   padding: 2rem;
   margin: 1.5rem;
   min-height: 85vh;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  box-shadow: ${({ theme }) => theme.shadowSoft};
   display: flex;
   flex-direction: column;
-  position: relative; 
+  position: relative;
+  color: ${({ theme }) => theme.text}; 
 `;
 
 
 export const Container = styled.div`
-  background-color: #F8F9FC;
+  background-color: ${({ theme }) => theme.cardBg};
   border-radius: 8px;
   padding: 24px;
-  flex: 1; // 
+  flex: 1;  
   overflow-y: auto; 
   max-height: calc(85vh - 200px); 
   margin-bottom: 80px;  
+  box-shadow: ${({ theme }) => theme.shadow};
+  border: 1px solid ${({ theme }) => theme.border};
 `;
 
 export const TitlePage = styled.h1`
   font-size: 32px;
   font-weight: bold;
-  color: #1e293b;
+  color: ${({ theme }) => theme.text};
   margin: 0 0 24px 0;
   font-family: 'Poppins', sans-serif;
 `;
@@ -342,23 +354,24 @@ export const TableHeader = styled.div`
   grid-template-columns: 2fr 1fr 1fr;
   gap: 20px;
   padding: 16px;
-  border-bottom: 2px solid #3b82f6;
+  border-bottom: 2px solid ${({ theme }) => theme.accent};
   position: sticky; 
   top: 0;
-  background-color: #ffffff;
+  background-color: ${({ theme }) => theme.cardBg};
   z-index: 10;
 `;
 
 export const HeaderItem = styled.div`
   font-weight: 600;
-  color: #333;
+  color: ${({ theme }) => theme.text};
   text-align: left;
 `;
 
 
 export const DataItem = styled.div`
-  color: #666;
+  color: ${({ theme }) => theme.text};
   text-align: left;
+  opacity: 0.9;
 `;
 
 
@@ -381,7 +394,8 @@ export const ActionsContainer = styled.div`
 `;
 
 export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'delete' }>`
-  background: ${({ variant }) => variant === 'edit' ? '#007bff' : 'transparent'};
+  background: ${({ variant, theme }) => 
+    variant === 'edit' ? theme.accent : 'transparent'};
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -389,13 +403,13 @@ export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'dele
   align-items: center;
   justify-content: center;
   
-  ${({ variant }) => variant === 'edit' ? `
+  ${({ variant, theme }) => variant === 'edit' ? `
     width: 32px;
     height: 32px;
     border-radius: 50%;
     
     &:hover {
-      background: #0056b3;
+      filter: brightness(1.2);
       transform: scale(1.1);
     }
     
@@ -411,11 +425,13 @@ export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'dele
     }
     
     svg {
-      color: #6c757d;
+      color: ${theme.text};
+      opacity: 0.6;
       font-size: 18px;
       
       &:hover {
-        color: ${variant === 'delete' ? '#dc3545' : '#495057'};
+        opacity: 1;
+        color: ${variant === 'delete' ? '#dc3545' : theme.accent};
       }
     }
   `}
@@ -427,9 +443,9 @@ export const SearchContainer = styled.div`
   gap: 12px;
   margin-bottom: 20px;
   padding: 12px 16px;
-  background: #ffffff;
+  background: ${({ theme }) => theme.moduleBg};
   border-radius: 8px;
-  border: 1px solid #e0e0e0;
+  border: 1px solid ${({ theme }) => theme.border};
 `;
 
 export const SearchInput = styled.input`
@@ -437,15 +453,18 @@ export const SearchInput = styled.input`
   border: none;
   outline: none;
   font-size: 14px;
-  color: #333;
+  background: transparent;
+  color: ${({ theme }) => theme.text};
   
   &::placeholder {
-    color: #999;
+    color: ${({ theme }) => theme.text};
+    opacity: 0.5;
   }
 `;
 
 export const SearchIcon = styled.div`
-  color: #999;
+  color: ${({ theme }) => theme.text};
+  opacity: 0.6;
   display: flex;
   align-items: center;
   font-size: 18px;
@@ -511,3 +530,33 @@ export const ConfirmModalMessage = styled.p`
   margin-bottom: 24px;
   line-height: 1.6;
 `;
+
+export const darkTheme = {
+  name: "dark" as const,
+  background: "#1A1919",
+  text: "#F5F5F5",
+  sidebarBg: "#0B0B0B",
+  outerBg: "#141414",
+  moduleBg: "#1C1C1C",
+  cardBg: "#1A1A1A",
+  border: "#2A2A2A",
+  accent: "#A78BFA",
+  shadow: "0px 8px 20px rgba(0, 0, 0, 0.5)",
+  shadowSoft: "0px 4px 10px rgba(0, 0, 0, 0.35)",
+};
+
+export const lightTheme = {
+  name: "light" as const,
+  background: "#F3F4F6",
+  text: "#1F2937",
+  sidebarBg: "#FFFFFF",
+  outerBg: "#FFFFFF",
+  moduleBg: "#FFFFFF",
+  cardBg: "#FAFAFA",
+  border: "#E5E7EB",
+  accent: "#8B5CF6",
+  shadow: "0px 4px 16px rgba(0,0,0,0.1)",
+  shadowSoft: "0px 2px 10px rgba(0,0,0,0.08)",
+};
+
+export type Theme = typeof darkTheme | typeof lightTheme;
