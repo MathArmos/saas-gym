@@ -8,21 +8,37 @@ import {
     ThemeToggleContainer 
 } from "./style";
 
+import { 
+    MdDashboard,
+    MdPeople,
+    MdPayments,
+    MdCreditCard,
+    MdSportsKabaddi,
+    MdCalendarMonth,
+    MdInsights,
+    MdSettings,
+    MdPerson,
+    MdLightMode,
+    MdDarkMode
+} from "react-icons/md";
+
+
 function Sidebar() {
     const { pathname } = useLocation();
     const { theme, toggleTheme } = useTheme();
 
     const menuItems = [
-        { icon: "📊", label: "Dashboard", path: "/" },
-        { icon: "👥", label: "Membros", path: "/membros" },
-        { icon: "💰", label: "Pagamentos", path: "/pagamentos" },
-        { icon: "💳", label: "Planos", path: "/planos" },
-        { icon: "🏆", label: "Treinadores", path: "/treinadores" },
-        { icon: "📅", label: "Agendamentos", path: "/agendamentos" },        
-        { icon: "📈", label: "Relatórios", path: "/relatorios" },
-        { icon: "⚙️", label: "Configurações", path: "/configuracoes" },
-        { icon: "👤", label: "Perfil", path: "/perfil" },
-    ];
+    { icon: <MdDashboard size={22} />, label: "Dashboard", path: "/" },
+    { icon: <MdPeople size={22} />, label: "Membros", path: "/membros" },
+    { icon: <MdPayments size={22} />, label: "Pagamentos", path: "/pagamentos" },
+    { icon: <MdCreditCard size={22} />, label: "Planos", path: "/planos" },
+    { icon: <MdSportsKabaddi size={22} />, label: "Treinadores", path: "/treinadores" },
+    { icon: <MdCalendarMonth size={22} />, label: "Agendamentos", path: "/agendamentos" },        
+    { icon: <MdInsights size={22} />, label: "Relatórios", path: "/relatorios" },
+    { icon: <MdSettings size={22} />, label: "Configurações", path: "/configuracoes" },
+    { icon: <MdPerson size={22} />, label: "Perfil", path: "/perfil" },
+];
+
 
     return (
         <SideBarContainer>
@@ -62,8 +78,13 @@ function Sidebar() {
                     onClick={toggleTheme}
                 >
                     <span className="button-icon">
-                        {theme.name === 'dark' ? '☀️' : '🌙'}
+                        {theme.name === 'dark' ? (
+                            <MdLightMode size={22} />
+                        ) : (
+                            <MdDarkMode size={22} />
+                        )}
                     </span>
+
                     <span className="button-label">
                         {theme.name === 'dark' ? 'Light Mode' : 'Dark Mode'}
                     </span>
