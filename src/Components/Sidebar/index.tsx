@@ -19,9 +19,13 @@ import {
     MdSettings,
     MdPerson,
     MdLightMode,
-    MdDarkMode
+    MdDarkMode,
 } from "react-icons/md";
 
+import { GiSpartanHelmet } from "react-icons/gi";
+
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/600.css';
 
 function Sidebar() {
     const { pathname } = useLocation();
@@ -45,7 +49,7 @@ function Sidebar() {
             {/* Logo */}
             <Logo>
                 <div className="logo-icon">
-                    <span>💪</span>
+                    <span><GiSpartanHelmet/></span>
                 </div>
                 <span className="logo-text">ACADEMIA EXEMPLO</span>
             </Logo>
