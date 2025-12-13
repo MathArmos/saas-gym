@@ -40,9 +40,13 @@ export const Logo = styled.div`
   }
 
   .logo-text {
+    font-family: 'Inter', sans-serif;
     color: ${({ theme }) => theme.text};
     font-size: 20px;
-    font-weight: bold;
+    font-weight: 600;
+    margin-left: 10px;
+    color: #333;
+    letter-spacing: 1px
   }
 `;
 
