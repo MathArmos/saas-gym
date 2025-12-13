@@ -202,8 +202,6 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | '
   }}
 `;
 
-// ADICIONE ESSES ESTILOS NO FINAL DO SEU style.ts EXISTENTE
-
 // ========================================
 // 🎯 EMPTY STATE (Estado Vazio)
 // ========================================
@@ -301,17 +299,17 @@ export const PlansGrid = styled.div`
 // ========================================
 
 export const PlanCard = styled.div`
-  background: #ffffff;
+  background: linear-gradient(135deg, #3A2A5A, #4E3B7A); /* gradiente roxo escuro */
   border-radius: 16px;
   padding: 28px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
-  border: 2px solid #e2e8f0;
+  border: 2px solid transparent; /* remove borda clara padrão */
 
   &:hover {
     transform: translateY(-4px);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
-    border-color: #007bff;
+    border-color: #8A5FFF; /* borda roxa vibrante no hover */
   }
 `;
 
@@ -325,7 +323,7 @@ export const PlanCardHeader = styled.div`
 export const PlanCardTitle = styled.h3`
   font-size: 22px;
   font-weight: bold;
-  color: #1e293b;
+  color: #FFFFFF; /* branco para contraste no fundo roxo */
   margin: 0;
   font-family: 'Poppins', sans-serif;
 `;
@@ -344,20 +342,20 @@ export const PlanCardBadge = styled.span<{ ativo: boolean }>`
 export const PlanCardPrice = styled.div`
   font-size: 36px;
   font-weight: bold;
-  color: #007bff;
+  color: #A678FF; /* roxo vibrante para destacar preço */
   margin-bottom: 16px;
   font-family: 'Poppins', sans-serif;
 
   span {
     font-size: 16px;
-    color: #64748b;
+    color: #FFFFFF; /* detalhe em branco */
     font-weight: normal;
   }
 `;
 
 export const PlanCardDescription = styled.p`
   font-size: 15px;
-  color: #64748b;
+  color: #E0E0E0; /* texto cinza claro para melhor leitura */
   margin: 0 0 20px 0;
   line-height: 1.6;
   min-height: 48px;
@@ -368,14 +366,14 @@ export const PlanCardInfo = styled.div`
   flex-direction: column;
   gap: 10px;
   padding-top: 20px;
-  border-top: 1px solid #e2e8f0;
+  border-top: 1px solid rgba(255,255,255,0.1); /* borda sutil clara no dark */
 
   div {
     font-size: 14px;
-    color: #475569;
+    color: #B0B0C0; /* texto secundário cinza suave */
 
     strong {
-      color: #1e293b;
+      color: #FFFFFF; /* destaque de informações importantes */
       font-weight: 600;
     }
   }
