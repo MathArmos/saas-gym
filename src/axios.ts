@@ -1,4 +1,5 @@
 import axios from 'axios';
+// import { getToken } from './utils/auth';
 
 const api = axios.create({
   baseURL: 'http://localhost:3001',
@@ -6,6 +7,33 @@ const api = axios.create({
     'Content-Type': 'application/json',
   },
 });
+
+// TODO: Descomentar quando implementar auth
+// Interceptor para adicionar token em todas as requests
+// api.interceptors.request.use(
+//   (config) => {
+//     const token = getToken();
+//     if (token) {
+//       config.headers.Authorization = `Bearer ${token}`;
+//     }
+//     return config;
+//   },
+//   (error) => {
+//     return Promise.reject(error);
+//   }
+// );
+
+// TODO: Interceptor para tratar erros 401 (não autenticado)
+// api.interceptors.response.use(
+//   (response) => response,
+//   (error) => {
+//     if (error.response?.status === 401) {
+//       // Redirecionar para login ou refresh token
+//       // window.location.href = '/login';
+//     }
+//     return Promise.reject(error);
+//   }
+// );
 
 // ========================================
 // 📋 PLANOS
@@ -49,6 +77,30 @@ export const updateMembro = async (id: string, membro: any) => {
 
 export const deleteMembro = async (id: string) => {
   const response = await api.delete(`/membros/${id}`);
+  return response.data;
+};
+
+// ========================================
+// 💳 PAGAMENTOS
+// ========================================
+
+export const getPagamentos = async () => {
+  const response = await api.get('/pagamentos');
+  return response.data;
+};
+
+export const createPagamento = async (pagamento: any) => {
+  const response = await api.post('/pagamentos', pagamento);
+  return response.data;
+};
+
+export const updatePagamento = async (id: string, pagamento: any) => {
+  const response = await api.put(`/pagamentos/${id}`, pagamento);
+  return response.data;
+};
+
+export const deletePagamento = async (id: string) => {
+  const response = await api.delete(`/pagamentos/${id}`);
   return response.data;
 };
 

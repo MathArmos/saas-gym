@@ -471,7 +471,7 @@ export const SearchIcon = styled.div`
 `;
 
 
-export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | 'info' }>`
+export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | 'info' | 'neutral' }>`
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
@@ -495,6 +495,11 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | '
         return `
           background: #fee2e2;
           color: #991b1b;
+        `;
+      case 'neutral':
+        return `
+          background: #e5e7eb;
+          color: #4b5563;
         `;
       case 'info':
       default:
@@ -560,3 +565,248 @@ export const lightTheme = {
 };
 
 export type Theme = typeof darkTheme | typeof lightTheme;
+
+// ========================================
+// 📊 TABELA GENÉRICA
+// ========================================
+
+export const TableRow = styled.div<{ columns?: string }>`
+  display: grid;
+  grid-template-columns: ${({ columns }) => columns || '2fr 1fr 1fr auto'};
+  gap: 20px;
+  padding: 16px;
+  border-bottom: 1px solid ${({ theme }) => theme.border};
+  align-items: center;
+  transition: background 0.2s ease;
+  
+  &:hover {
+    background-color: ${({ theme }) => theme.moduleBg};
+    
+    .actions {
+      opacity: 1;
+    }
+  }
+`;
+
+// ========================================
+// 🔽 DROPDOWN MENU
+// ========================================
+
+export const DropdownContainer = styled.div`
+  position: relative;
+  display: inline-block;
+`;
+
+export const DropdownButton = styled.button`
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  color: ${({ theme }) => theme.text};
+  
+  &:hover {
+    background-color: ${({ theme }) => theme.moduleBg};
+  }
+  
+  svg {
+    font-size: 20px;
+  }
+`;
+
+export const DropdownMenu = styled.div<{ isOpen: boolean }>`
+  position: absolute;
+  right: 0;
+  top: 100%;
+  margin-top: 4px;
+  background-color: ${({ theme }) => theme.cardBg};
+  border: 1px solid ${({ theme }) => theme.border};
+  border-radius: 8px;
+  box-shadow: ${({ theme }) => theme.shadow};
+  min-width: 200px;
+  z-index: 1000;
+  opacity: ${({ isOpen }) => (isOpen ? '1' : '0')};
+  visibility: ${({ isOpen }) => (isOpen ? 'visible' : 'hidden')};
+  transform: ${({ isOpen }) => (isOpen ? 'translateY(0)' : 'translateY(-10px)')};
+  transition: all 0.2s ease;
+`;
+
+export const DropdownItem = styled.button<{ variant?: 'default' | 'danger' }>`
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  color: ${({ variant, theme }) => 
+    variant === 'danger' ? '#dc3545' : theme.text};
+  transition: background 0.2s ease;
+  
+  &:first-child {
+    border-radius: 8px 8px 0 0;
+  }
+  
+  &:last-child {
+    border-radius: 0 0 8px 8px;
+  }
+  
+  &:hover {
+    background-color: ${({ theme }) => theme.moduleBg};
+  }
+  
+  svg {
+    font-size: 16px;
+    opacity: 0.8;
+  }
+`;
+
+// ========================================
+// 🔍 FILTROS
+// ========================================
+
+export const FilterBar = styled.div`
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+`;
+
+export const FilterSelect = styled.select`
+  padding: 10px 16px;
+  border-radius: 8px;
+  border: 1px solid ${({ theme }) => theme.border};
+  background-color: ${({ theme }) => theme.moduleBg};
+  color: ${({ theme }) => theme.text};
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s ease;
+  
+  &:hover {
+    border-color: ${({ theme }) => theme.accent};
+  }
+  
+  &:focus {
+    border-color: ${({ theme }) => theme.accent};
+  }
+`;
+
+// ========================================
+// 📅 DETALHES DE PAGAMENTO
+// ========================================
+
+export const DetailRow = styled.div`
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-bottom: 1px solid ${({ theme }) => theme.border};
+  
+  &:last-child {
+    border-bottom: none;
+  }
+`;
+
+export const DetailLabel = styled.span`
+  font-weight: 600;
+  color: ${({ theme }) => theme.text};
+  opacity: 0.7;
+`;
+
+export const DetailValue = styled.span`
+  color: ${({ theme }) => theme.text};
+`;
+
+// ========================================
+// 📜 TIMELINE (HISTÓRICO)
+// ========================================
+
+export const TimelineContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 0;
+`;
+
+export const TimelineItem = styled.div`
+  display: flex;
+  gap: 16px;
+  position: relative;
+  
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 11px;
+    top: 32px;
+    width: 2px;
+    height: calc(100% + 8px);
+    background-color: ${({ theme }) => theme.border};
+  }
+`;
+
+export const TimelineDot = styled.div<{ variant?: 'success' | 'warning' | 'error' | 'info' }>`
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 4px;
+  
+  ${({ variant }) => {
+    switch (variant) {
+      case 'success':
+        return `
+          background: #d1fae5;
+          color: #065f46;
+        `;
+      case 'warning':
+        return `
+          background: #fef3c7;
+          color: #92400e;
+        `;
+      case 'error':
+        return `
+          background: #fee2e2;
+          color: #991b1b;
+        `;
+      default:
+        return `
+          background: #dbeafe;
+          color: #1e40af;
+        `;
+    }
+  }}
+`;
+
+export const TimelineContent = styled.div`
+  flex: 1;
+`;
+
+export const TimelineTitle = styled.div`
+  font-weight: 600;
+  color: ${({ theme }) => theme.text};
+  margin-bottom: 4px;
+`;
+
+export const TimelineDescription = styled.div`
+  font-size: 14px;
+  color: ${({ theme }) => theme.text};
+  opacity: 0.7;
+`;
+
+export const TimelineDate = styled.div`
+  font-size: 12px;
+  color: ${({ theme }) => theme.text};
+  opacity: 0.5;
+  margin-top: 4px;
+`;
