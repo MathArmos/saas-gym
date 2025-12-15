@@ -327,9 +327,9 @@ const MemberForm: React.FC<MemberFormProps> = ({
           }}
         >
           <option value="">Selecione</option>
-          <option value="Ativo">Ativo</option>
-          <option value="Inativo">Inativo</option>
-          <option value="Arquivado">Arquivado</option>
+          <option value="ativo">Ativo</option>
+          <option value="inativo">Inativo</option>
+          <option value="arquivado">Arquivado</option>
         </select>
       </div>
 

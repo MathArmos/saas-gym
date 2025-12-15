@@ -28,10 +28,9 @@ import {
     SearchContainer,
     SearchInput,
     SearchIcon,
-    Button
+    Button,
+    TableRow
 } from "../../uikit";
-
-import { TableRow } from "./style";
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
@@ -56,6 +55,7 @@ interface Member {
 }
 
 function Members() {
+
     const [membros, setMembros] = useState<any[]>([]);
     const [planos, setPlanos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -76,16 +76,22 @@ function Members() {
 
     const carregarDados = async () => {
         try {
+            
             setLoading(true);
+            
             const [dadosMembros, dadosPlanos] = await Promise.all([
                 getMembros(),
-                getPlanos()
+                getPlanos()            
             ]);
+
             setMembros(dadosMembros);
+            
             setPlanos(dadosPlanos);
+        
         } catch (error) {
             console.error('Erro ao carregar dados:', error);
             alert('Erro ao carregar dados!');
+        
         } finally {
             setLoading(false);
         }
@@ -93,9 +99,11 @@ function Members() {
 
     const handleAdicionarMembro = async (novoMembro: Member) => {
         try {
+            
             const membroSalvo = await createMembro(novoMembro);
-            setMembros([...membros, membroSalvo]);
+            setMembros([...membros, membroSalvo]);            
             alert('Membro cadastrado com sucesso!');
+        
         } catch (error) {
             console.error('Erro ao cadastrar membro:', error);
             alert('Erro ao cadastrar membro!');
@@ -109,9 +117,12 @@ function Members() {
 
     const handleSalvarEdicao = async (membroAtualizado: Member) => {
         try {
+            
             await updateMembro(membroAtualizado.id, membroAtualizado);
             await carregarDados();
+            
             alert('Membro atualizado com sucesso!');
+        
         } catch (error) {
             console.error('Erro ao atualizar:', error);
             alert('Erro ao atualizar membro!');
@@ -119,6 +130,7 @@ function Members() {
     };
 
     const handleArquivar = async (membro: any) => {
+        
         setMembroParaArquivar(membro);
         setShowConfirmArchive(true);
     };
@@ -128,9 +140,10 @@ function Members() {
             try {
                 await updateMembro(membroParaArquivar.id, {
                     ...membroParaArquivar,
-                    status: 'Arquivado'
+                    status: 'arquivado'
                 });
-                await('Membro arquivado com sucesso!');
+                await carregarDados();
+                alert('Membro arquivado com sucesso!');
             } catch (error) {
                 console.error('Erro ao arquivar', error);
                 alert('Erro ao arquivar membro!');
@@ -140,7 +153,7 @@ function Members() {
     } 
 
     const handleExcluir = async (membro: any) => {
-        setMembroEditando(membro);
+        setMembroParaExcluir(membro);
         setShowConfirmDelete(true);
     };
 
