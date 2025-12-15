@@ -1,28 +1,35 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import { ThemeProvider } from './contexts/ThemeContext'; // ✅ Import do Context
+import { ThemeProvider } from './contexts/ThemeContext';
+import { AuthProvider } from './contexts/AuthContext';
 
 import {
     createBrowserRouter,
     RouterProvider
 } from 'react-router-dom';
 
-import App from "./Pages/Home";
 import Login from "./Pages/Login";
 import Plan from "./Pages/Plan";
 import Layout from "./Components/Layout";
 import Members from "./Pages/Members";
+import Payments from "./Pages/Payments";
+import ProtectedRoute from './Components/ProtectedRoute';
+import Home from "./Pages/Home";
 
 const router = createBrowserRouter([
     {
-        element: <Layout />,
+        element: (
+            <ProtectedRoute>
+                <Layout />
+            </ProtectedRoute>
+        ),
         children: [
-            { path: "/", element: <App /> },
+            { path: "/", element: <Home /> },
             { path: "/planos", element: <Plan /> },
             { path: "/membros", element: <Members/> },
             { path: "/treinadores", element: <h1>Treinadores</h1> },
             { path: "/agendamentos", element: <h1>Agendamentos</h1> },
-            { path: "/pagamentos", element: <h1>Pagamentos</h1> },
+            { path: "/pagamentos", element: <Payments/> },
             { path: "/relatorios", element: <h1>Relatórios</h1> },
             { path: "/configuracoes", element: <h1>Configurações</h1> },
             { path: "/perfil", element: <h1>Perfil</h1> },
@@ -32,7 +39,9 @@ const router = createBrowserRouter([
 ]);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-    <ThemeProvider>  
-        <RouterProvider router={router} />
-    </ThemeProvider>
+    <AuthProvider>
+        <ThemeProvider>  
+            <RouterProvider router={router} />
+        </ThemeProvider>
+    </AuthProvider>
 );

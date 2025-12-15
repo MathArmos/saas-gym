@@ -8,6 +8,8 @@ import {
     ThemeToggleContainer 
 } from "./style";
 
+import { useAuth } from "../../contexts/AuthContext";
+
 import { 
     MdDashboard,
     MdPeople,
@@ -20,6 +22,7 @@ import {
     MdPerson,
     MdLightMode,
     MdDarkMode,
+    MdLogout
 } from "react-icons/md";
 
 import { GiSpartanHelmet } from "react-icons/gi";
@@ -28,6 +31,7 @@ import '@fontsource/inter/400.css';
 import '@fontsource/inter/600.css';
 
 function Sidebar() {
+    const { isAuthenticated, user, logout } = useAuth();
     const { pathname } = useLocation();
     const { theme, toggleTheme } = useTheme();
 
@@ -56,6 +60,20 @@ function Sidebar() {
 
             {/* Menu Items */}
             <Nav>
+
+                {isAuthenticated && (
+        <div style={{ 
+          padding: '16px', 
+          background: '#2a2a2a', 
+          borderRadius: '8px',
+          margin: '16px'
+        }}>
+          <p style={{ fontSize: '12px', color: '#888' }}>Logado como:</p>
+          <p style={{ fontSize: '14px', fontWeight: 'bold' }}>{user?.name}</p>
+          <p style={{ fontSize: '12px', color: '#888' }}>{user?.email}</p>
+        </div>
+      )}
+
                 {menuItems.map(item => (
                     <Link 
                         to={item.path} 
@@ -93,6 +111,20 @@ function Sidebar() {
                         {theme.name === 'dark' ? 'Light Mode' : 'Dark Mode'}
                     </span>
                 </StyledButton>
+
+                {isAuthenticated && (
+                    <StyledButton 
+                        variant="sidebar" 
+                        fullWidth 
+                        onClick={logout}
+                        style={{ marginTop: '8px' }}
+                    >
+                        <span className="button-icon">
+                            <MdLogout size={22} />
+                        </span>
+                        <span className="button-label">Sair</span>
+                    </StyledButton>
+                )}
             </ThemeToggleContainer>
         </SideBarContainer>
     );
