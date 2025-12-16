@@ -9,6 +9,14 @@ import {
 } from "./style";
 
 import { useAuth } from "../../contexts/AuthContext";
+import { 
+    UserCard, 
+    UserCardHeader, 
+    UserAvatar, 
+    UserInfo, 
+    UserName, 
+    UserEmail 
+} from "../../uikit";
 
 import { 
     MdDashboard,
@@ -58,22 +66,23 @@ function Sidebar() {
                 <span className="logo-text">ACADEMIA EXEMPLO</span>
             </Logo>
 
+            {/* User Card */}
+            {isAuthenticated && (
+                <UserCard variant="dark">
+                    <UserCardHeader>
+                        <UserAvatar variant="dark">
+                            {user?.name.charAt(0).toUpperCase()}
+                        </UserAvatar>
+                        <UserInfo>
+                            <UserName>{user?.name.split(' ')[0]}</UserName>
+                            <UserEmail>{user?.email.split('@')[0]}</UserEmail>
+                        </UserInfo>
+                    </UserCardHeader>
+                </UserCard>
+            )}
+
             {/* Menu Items */}
             <Nav>
-
-                {isAuthenticated && (
-        <div style={{ 
-          padding: '16px', 
-          background: '#2a2a2a', 
-          borderRadius: '8px',
-          margin: '16px'
-        }}>
-          <p style={{ fontSize: '12px', color: '#888' }}>Logado como:</p>
-          <p style={{ fontSize: '14px', fontWeight: 'bold' }}>{user?.name}</p>
-          <p style={{ fontSize: '12px', color: '#888' }}>{user?.email}</p>
-        </div>
-      )}
-
                 {menuItems.map(item => (
                     <Link 
                         to={item.path} 

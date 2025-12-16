@@ -609,6 +609,7 @@ export const DropdownButton = styled.button`
   transition: all 0.2s ease;
   color: ${({ theme }) => theme.text};
   
+  
   &:hover {
     background-color: ${({ theme }) => theme.moduleBg};
   }
@@ -633,6 +634,7 @@ export const DropdownMenu = styled.div<{ isOpen: boolean }>`
   visibility: ${({ isOpen }) => (isOpen ? 'visible' : 'hidden')};
   transform: ${({ isOpen }) => (isOpen ? 'translateY(0)' : 'translateY(-10px)')};
   transition: all 0.2s ease;
+  font-family: 'Poppins', sans-serif;
 `;
 
 export const DropdownItem = styled.button<{ variant?: 'default' | 'danger' }>`
@@ -649,6 +651,7 @@ export const DropdownItem = styled.button<{ variant?: 'default' | 'danger' }>`
   color: ${({ variant, theme }) => 
     variant === 'danger' ? '#dc3545' : theme.text};
   transition: background 0.2s ease;
+  font-family: 'Poppins', sans-serif;
   
   &:first-child {
     border-radius: 8px 8px 0 0;
@@ -809,4 +812,89 @@ export const TimelineDate = styled.div`
   color: ${({ theme }) => theme.text};
   opacity: 0.5;
   margin-top: 4px;
+`;
+
+// ========================================
+// 👤 USER CARD (SIDEBAR)
+// ========================================
+
+export const UserCard = styled.div<{ variant?: 'dark' | 'accent' }>`
+  padding: 12px;
+  border-radius: 8px;
+  margin: 12px 16px;
+  font-family: 'Poppins', sans-serif;
+  transition: all 0.2s ease;
+  
+  ${({ variant, theme }) => {
+    if (variant === 'accent') {
+      return `
+        background: linear-gradient(135deg, ${theme.accent}15 0%, ${theme.accent}25 100%);
+        border: 1px solid ${theme.accent}40;
+      `;
+    }
+    return `
+      background: ${theme.moduleBg};
+      border: 1px solid ${theme.border};
+    `;
+  }}
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: ${({ theme }) => theme.shadowSoft};
+  }
+`;
+
+export const UserCardHeader = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+`;
+
+export const UserAvatar = styled.div<{ variant?: 'dark' | 'accent' }>`
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 14px;
+  flex-shrink: 0;
+  
+  ${({ variant, theme }) => {
+    if (variant === 'accent') {
+      return `
+        background: ${theme.accent};
+        color: #ffffff;
+      `;
+    }
+    return `
+      background: ${theme.accent}30;
+      color: ${theme.accent};
+    `;
+  }}
+`;
+
+export const UserInfo = styled.div`
+  flex: 1;
+  min-width: 0;
+`;
+
+export const UserName = styled.div`
+  font-size: 13px;
+  font-weight: 600;
+  color: ${({ theme }) => theme.text};
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const UserEmail = styled.div`
+  font-size: 11px;
+  color: ${({ theme }) => theme.text};
+  opacity: 0.6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 `;
