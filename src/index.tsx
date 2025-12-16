@@ -2,6 +2,7 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
+import { DataProvider } from './contexts/DataContext';
 
 import {
     createBrowserRouter,
@@ -40,8 +41,10 @@ const router = createBrowserRouter([
 
 createRoot(document.getElementById('root') as HTMLElement).render(
     <AuthProvider>
-        <ThemeProvider>  
-            <RouterProvider router={router} />
-        </ThemeProvider>
+        <DataProvider>
+            <ThemeProvider>  
+                <RouterProvider router={router} />
+            </ThemeProvider>
+        </DataProvider>
     </AuthProvider>
 );

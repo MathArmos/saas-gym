@@ -27,7 +27,8 @@ import {
     FiEye,
     FiClock
 } from 'react-icons/fi';
-import { getPagamentos, getMembros, getPlanos, updatePagamento } from "../../axios";
+import { getPagamentos, updatePagamento } from "../../axios";
+import { useData } from "../../hooks/useData";
 import { DetalhesModal } from "./DetalhesModal";
 import { HistoricoModal } from "./HistoricoModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
@@ -49,9 +50,9 @@ interface Pagamento {
 }
 
 function Payments() {
+    const { planos, membros } = useData(); // ✅ Usa cache global
+    
     const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
-    const [membros, setMembros] = useState<any[]>([]);
-    const [planos, setPlanos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [filtroStatus, setFiltroStatus] = useState('todos');
@@ -85,14 +86,8 @@ function Payments() {
     const carregarDados = async () => {
         try {
             setLoading(true);
-            const [dadosPagamentos, dadosMembros, dadosPlanos] = await Promise.all([
-                getPagamentos(),
-                getMembros(),
-                getPlanos()
-            ]);
+            const dadosPagamentos = await getPagamentos();
             setPagamentos(dadosPagamentos);
-            setMembros(dadosMembros);
-            setPlanos(dadosPlanos);
         } catch (error) {
             console.error('Erro ao carregar dados:', error);
             alert('Erro ao carregar dados!');

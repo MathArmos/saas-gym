@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react'; 
+import React from 'react'; 
 import GerenciarPlanos from './GerenciarPlanos';
-import { getPlanos, createPlano } from '../../axios';
+import { useData } from '../../hooks/useData';
 import { 
   EmptyStateIcon, 
   EmptyStateTitle, 
@@ -29,32 +29,12 @@ interface Plano {
 }
 
 const Plan: React.FC = () => {
-  const [planos, setPlanos] = useState<Plano[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { planos, loading, addPlano } = useData(); // ✅ Usa cache global
 
-  // ✅ Busca planos ao carregar o componente
-  useEffect(() => {
-    carregarPlanos();
-  }, []);
-
-  const carregarPlanos = async () => {
-    try {
-      setLoading(true);
-      const dados = await getPlanos();
-      setPlanos(dados);
-    } catch (error) {
-      console.error('Erro ao carregar planos:', error);
-      alert('Erro ao carregar planos!');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  // ✅ Salva no backend quando adiciona
+  // ✅ Adiciona plano usando cache global
   const handleAdicionarPlano = async (novoPlano: Plano) => {
     try {
-      const planoSalvo = await createPlano(novoPlano);
-      setPlanos([...planos, planoSalvo]);
+      await addPlano(novoPlano);
       alert('Plano criado com sucesso!');
     } catch (error) {
       console.error('Erro ao criar plano:', error);

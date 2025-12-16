@@ -3,10 +3,10 @@ import React, { useState, useEffect } from "react";
 import { 
     getMembros, 
     createMembro, 
-    getPlanos, 
     updateMembro, 
     deleteMembro 
 } from "../../axios";
+import { useData } from "../../hooks/useData";
 
 import { 
     FiEdit2, 
@@ -55,9 +55,9 @@ interface Member {
 }
 
 function Members() {
+    const { planos } = useData(); // ✅ Usa cache global
 
     const [membros, setMembros] = useState<any[]>([]);
-    const [planos, setPlanos] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [showConfirmDelete, setShowConfirmDelete] = useState(false);
@@ -76,22 +76,12 @@ function Members() {
 
     const carregarDados = async () => {
         try {
-            
             setLoading(true);
-            
-            const [dadosMembros, dadosPlanos] = await Promise.all([
-                getMembros(),
-                getPlanos()            
-            ]);
-
+            const dadosMembros = await getMembros();
             setMembros(dadosMembros);
-            
-            setPlanos(dadosPlanos);
-        
         } catch (error) {
             console.error('Erro ao carregar dados:', error);
             alert('Erro ao carregar dados!');
-        
         } finally {
             setLoading(false);
         }
