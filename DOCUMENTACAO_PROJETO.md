@@ -88,8 +88,9 @@ src/
 │   ├── Home/          # 🚧 Dashboard
 │   └── Login/         # ✅ Tela de login
 ├── utils/              # Funções utilitárias
+│   └── validations.ts # ✅ Validações básicas
 ├── axios.ts            # Configuração API
-├── uikit.ts            # Design System (40+ componentes)
+├── uikit.ts            # Design System (45+ componentes)
 └── index.tsx           # Entry point
 ```
 
@@ -105,6 +106,8 @@ src/
 - Validação de planos ativos
 - Modais de criação e edição
 - Confirmação de ações críticas
+- ✅ Validações básicas (CPF, email, telefone, campos obrigatórios)
+- ✅ Auto-formatação (CPF e telefone)
 
 **Estrutura de Dados:**
 ```typescript
@@ -130,6 +133,7 @@ interface Member {
 - Badge de status (Ativo/Inativo)
 - Empty state quando não há planos
 - Integração com DataContext (cache global)
+- ✅ Validações básicas (campos obrigatórios, valores positivos)
 
 **Estrutura de Dados:**
 ```typescript
@@ -186,7 +190,7 @@ interface Pagamento {
 
 ## 🎨 SISTEMA DE DESIGN (UIKit)
 
-O arquivo `uikit.ts` centraliza **40+ componentes reutilizáveis**:
+O arquivo `uikit.ts` centraliza **45+ componentes reutilizáveis**:
 
 ### Principais Componentes
 
@@ -211,6 +215,10 @@ O arquivo `uikit.ts` centraliza **40+ componentes reutilizáveis**:
 - `Badge` (5 variantes: success, warning, error, info, neutral)
 - `Timeline` (para históricos visuais)
 - `UserCard` (exibição de usuário logado)
+
+**Validação de Formulários:**
+- `FormField`, `FormLabel`, `FormInput`, `FormSelect`
+- `ErrorMessage` (mensagens de erro)
 
 **Temas:**
 - `darkTheme` (padrão)
@@ -291,14 +299,9 @@ Senha: 123456
 - [x] Estrutura de autenticação (mock)
 - [x] Gerenciamento de estado global
 - [x] Módulos: Members, Plan, Payments
+- [x] Validações básicas no frontend
 
 ### 🔴 Prioridade ALTA
-
-**4. Validações Robustas**
-- [ ] Integrar Zod ou Yup
-- [ ] Validar CPF
-- [ ] Validar email
-- [ ] Validar valores numéricos
 
 **5. Melhorias de UX**
 - [ ] Toast notifications (react-toastify)
@@ -376,11 +379,55 @@ docs: atualiza documentação
 - [Styled Components](https://styled-components.com/)
 
 ### Bibliotecas Recomendadas
-- **Validação:** Zod, Yup
-- **Formulários:** React Hook Form
+- **Validação Backend:** Zod (recomendado)
+- **Formulários:** React Hook Form (opcional)
 - **Datas:** date-fns
 - **Gráficos:** Recharts
 - **Notificações:** react-toastify
+
+---
+
+## ✅ VALIDAÇÕES
+
+### Estratégia Implementada
+
+**Frontend (Validação Básica):**
+- Campos obrigatórios
+- Formato básico (CPF 11 dígitos, email com @)
+- Valores numéricos positivos
+- Feedback visual imediato
+- Auto-formatação (CPF e telefone)
+
+**Backend (Validação Completa - A implementar):**
+- Validação robusta com Zod
+- Regras de negócio
+- Verificações no banco (duplicados)
+- Fonte da verdade
+
+### Funções Disponíveis (utils/validations.ts)
+
+```typescript
+// Validações
+validarCPF(cpf: string): boolean
+validarEmail(email: string): boolean
+validarTelefone(telefone: string): boolean
+validarValorPositivo(valor: string): boolean
+validarCampoObrigatorio(valor: string, tamanhoMinimo?: number): boolean
+
+// Formatação
+formatarCPF(cpf: string): string
+formatarTelefone(telefone: string): string
+```
+
+### Componentes de Validação (uikit.ts)
+
+```typescript
+<FormField>
+  <FormLabel>Nome *</FormLabel>
+  <FormInput hasError={!!errors.name} />
+  {errors.name && <ErrorMessage>{errors.name}</ErrorMessage>}
+</FormField>
+```
 
 ---
 

@@ -12,4 +12,12 @@ export const ContentArea = styled.div`
   padding: 32px;
   background-color: ${({theme}) => theme.outerBg};
   overflow-y: auto;
+  
+  /* Esconde a scrollbar mas mantém a funcionalidade */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  
+  &::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+  }
 `;

@@ -898,3 +898,71 @@ export const UserEmail = styled.div`
   overflow: hidden;
   text-overflow: ellipsis;
 `;
+
+// ========================================
+// ✅ VALIDAÇÃO DE FORMULÁRIOS
+// ========================================
+
+export const FormField = styled.div`
+  margin-top: 16px;
+`;
+
+export const FormLabel = styled.label`
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-align: left;
+  font-size: 14px;
+  color: #333;
+  font-family: 'Poppins', sans-serif;
+`;
+
+export const FormInput = styled.input<{ hasError?: boolean }>`
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 2px solid ${({ hasError }) => (hasError ? '#dc3545' : '#ddd')};
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  transition: border-color 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: ${({ hasError }) => (hasError ? '#dc3545' : '#007bff')};
+  }
+  
+  &:disabled {
+    background-color: #f5f5f5;
+    color: #999;
+    cursor: not-allowed;
+  }
+`;
+
+export const FormSelect = styled.select<{ hasError?: boolean }>`
+  width: 100%;
+  padding: 10px;
+  border-radius: 6px;
+  border: 2px solid ${({ hasError }) => (hasError ? '#dc3545' : '#ddd')};
+  font-size: 14px;
+  font-family: 'Poppins', sans-serif;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+  
+  &:focus {
+    outline: none;
+    border-color: ${({ hasError }) => (hasError ? '#dc3545' : '#007bff')};
+  }
+  
+  &:disabled {
+    background-color: #f5f5f5;
+    cursor: not-allowed;
+  }
+`;
+
+export const ErrorMessage = styled.span`
+  display: block;
+  color: #dc3545;
+  font-size: 12px;
+  margin-top: 4px;
+  font-family: 'Poppins', sans-serif;
+`;

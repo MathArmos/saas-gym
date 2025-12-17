@@ -1,5 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { getPlanos } from '../../../axios';
+import { 
+  validarCPF, 
+  validarEmail, 
+  validarTelefone, 
+  formatarCPF, 
+  formatarTelefone,
+  validarCampoObrigatorio
+} from '../../../utils/validations';
+import type { ValidationError } from '../../../utils/validations';
+import { FormField, FormLabel, FormInput, FormSelect, ErrorMessage } from '../../../uikit';
 
 interface Member {
   id: string;
@@ -63,6 +73,9 @@ const MemberForm: React.FC<MemberFormProps> = ({
   const [registrationDate, setRegistrationDate] = useState('');
   const [status, setStatus] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('');
+  
+  // Estados de erro
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   // Carrega planos
   useEffect(() => {
@@ -112,11 +125,54 @@ const MemberForm: React.FC<MemberFormProps> = ({
     }
   };
 
+  const validarFormulario = (): boolean => {
+    const novosErros: ValidationError = {};
+
+    // ID
+    if (!validarCampoObrigatorio(id)) {
+      novosErros.id = 'ID é obrigatório';
+    }
+
+    // Nome
+    if (!validarCampoObrigatorio(name, 3)) {
+      novosErros.name = 'Nome deve ter no mínimo 3 caracteres';
+    }
+
+    // CPF
+    if (!validarCampoObrigatorio(cpf)) {
+      novosErros.cpf = 'CPF é obrigatório';
+    } else if (!validarCPF(cpf)) {
+      novosErros.cpf = 'CPF inválido. Deve ter 11 dígitos';
+    }
+
+    // Plano
+    if (!validarCampoObrigatorio(idPlan)) {
+      novosErros.idPlan = 'Selecione um plano';
+    }
+
+    // Telefone
+    if (!validarCampoObrigatorio(phone)) {
+      novosErros.phone = 'Telefone é obrigatório';
+    } else if (!validarTelefone(phone)) {
+      novosErros.phone = 'Telefone inválido. Deve ter 10 ou 11 dígitos';
+    }
+
+    // Email
+    if (!validarCampoObrigatorio(email)) {
+      novosErros.email = 'Email é obrigatório';
+    } else if (!validarEmail(email)) {
+      novosErros.email = 'Email inválido. Deve conter @ e domínio';
+    }
+
+    setErrors(novosErros);
+    return Object.keys(novosErros).length === 0;
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!id || !name || !cpf || !idPlan || !phone || !email) {
-      alert('Preencha todos os campos obrigatórios!');
+    if (!validarFormulario()) {
+      alert('Por favor, corrija os erros no formulário!');
       return;
     }
 
@@ -141,6 +197,20 @@ const MemberForm: React.FC<MemberFormProps> = ({
 
     onSubmit(memberData);
   };
+  
+  const handleCPFChange = (value: string) => {
+    setCpf(formatarCPF(value));
+    if (errors.cpf) {
+      setErrors({ ...errors, cpf: '' });
+    }
+  };
+  
+  const handlePhoneChange = (value: string) => {
+    setPhone(formatarTelefone(value));
+    if (errors.phone) {
+      setErrors({ ...errors, phone: '' });
+    }
+  };
 
   return (
     <form onSubmit={handleSubmit}>
@@ -149,47 +219,33 @@ const MemberForm: React.FC<MemberFormProps> = ({
       </p>
 
       {/* ID */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          ID *
-        </label>
-        <input 
+      <FormField>
+        <FormLabel>ID *</FormLabel>
+        <FormInput
           type="text" 
           placeholder="Número identificador"
           value={id}
-          onChange={(e) => setId(e.target.value)}
-          disabled={isEdit}
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px',
-            backgroundColor: isEdit ? '#f5f5f5' : '#ffffff',
-            color: isEdit ? '#999' : '#333'
+          onChange={(e) => {
+            setId(e.target.value);
+            if (errors.id) setErrors({ ...errors, id: '' });
           }}
+          disabled={isEdit}
+          hasError={!!errors.id}
         />
-      </div>
+        {errors.id && <ErrorMessage>{errors.id}</ErrorMessage>}
+      </FormField>
 
       {/* SELECT DE PLANO */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          Plano * {loadingPlanos && '(Carregando...)'}
-        </label>
-        <select
+      <FormField>
+        <FormLabel>Plano * {loadingPlanos && '(Carregando...)'}</FormLabel>
+        <FormSelect
           value={idPlan}
-          onChange={(e) => setIdPlan(e.target.value)}
-          disabled={loadingPlanos}
-          required
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px',
-            backgroundColor: loadingPlanos ? '#f5f5f5' : '#ffffff',
-            cursor: loadingPlanos ? 'not-allowed' : 'pointer'
+          onChange={(e) => {
+            setIdPlan(e.target.value);
+            if (errors.idPlan) setErrors({ ...errors, idPlan: '' });
           }}
+          disabled={loadingPlanos}
+          hasError={!!errors.idPlan}
         >
           <option value="">Selecione um plano</option>
           {planosDisponiveis.map((plano) => (
@@ -197,56 +253,42 @@ const MemberForm: React.FC<MemberFormProps> = ({
               {plano.nome} - R$ {(parseInt(plano.valorCentavos) / 100).toFixed(2)} / {plano.intervalo}
             </option>
           ))}
-        </select>
-        
+        </FormSelect>
+        {errors.idPlan && <ErrorMessage>{errors.idPlan}</ErrorMessage>}
         {planosDisponiveis.length === 0 && !loadingPlanos && (
-          <p style={{ color: '#dc3545', fontSize: '12px', marginTop: '4px' }}>
-            ⚠️ Nenhum plano disponível. Crie um plano primeiro!
-          </p>
+          <ErrorMessage>⚠️ Nenhum plano disponível. Crie um plano primeiro!</ErrorMessage>
         )}
-      </div>
+      </FormField>
 
       {/* Nome */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          Nome Completo *
-        </label>
-        <input 
+      <FormField>
+        <FormLabel>Nome Completo *</FormLabel>
+        <FormInput
           type="text" 
           placeholder="Digite o nome completo"
           value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px'
+          onChange={(e) => {
+            setName(e.target.value);
+            if (errors.name) setErrors({ ...errors, name: '' });
           }}
+          hasError={!!errors.name}
         />
-      </div>
+        {errors.name && <ErrorMessage>{errors.name}</ErrorMessage>}
+      </FormField>
 
       {/* CPF */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          CPF *
-        </label>
-        <input 
+      <FormField>
+        <FormLabel>CPF *</FormLabel>
+        <FormInput
           type="text" 
           placeholder="000.000.000-00"
           value={cpf}
-          onChange={(e) => setCpf(e.target.value)}
-          required
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px'
-          }}
+          onChange={(e) => handleCPFChange(e.target.value)}
+          maxLength={14}
+          hasError={!!errors.cpf}
         />
-      </div>
+        {errors.cpf && <ErrorMessage>{errors.cpf}</ErrorMessage>}
+      </FormField>
 
       {/* ID Catraca */}
       <div style={{ marginTop: '16px' }}>
@@ -269,46 +311,34 @@ const MemberForm: React.FC<MemberFormProps> = ({
       </div>
 
       {/* Telefone */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          Telefone *
-        </label>
-        <input 
+      <FormField>
+        <FormLabel>Telefone *</FormLabel>
+        <FormInput
           type="text" 
           placeholder="(00) 00000-0000"
           value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px'
-          }}
+          onChange={(e) => handlePhoneChange(e.target.value)}
+          maxLength={15}
+          hasError={!!errors.phone}
         />
-      </div>
+        {errors.phone && <ErrorMessage>{errors.phone}</ErrorMessage>}
+      </FormField>
 
       {/* Email */}
-      <div style={{ marginTop: '16px' }}>
-        <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-          Email *
-        </label>
-        <input 
+      <FormField>
+        <FormLabel>Email *</FormLabel>
+        <FormInput
           type="email" 
           placeholder="email@exemplo.com"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          style={{
-            width: '100%',
-            padding: '10px',
-            borderRadius: '6px',
-            border: '1px solid #ddd',
-            fontSize: '14px'
+          onChange={(e) => {
+            setEmail(e.target.value);
+            if (errors.email) setErrors({ ...errors, email: '' });
           }}
+          hasError={!!errors.email}
         />
-      </div>
+        {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
+      </FormField>
 
       {/* Status */}
       <div style={{ marginTop: '16px' }}>

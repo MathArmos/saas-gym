@@ -8,8 +8,13 @@ import {
   PopupCloseButton,
   PopupBody,
   PopupFooter,
-  PopupButton
+  PopupButton,
+  FormField,
+  FormLabel,
+  FormInput,
+  ErrorMessage
 } from '../../uikit';
+import { validarCampoObrigatorio, validarValorPositivo } from '../../utils/validations';
 
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/300.css';
@@ -41,6 +46,9 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
   const [diasTeste, setDiasTeste] = useState('');
   const [ativo, setAtivo] = useState('');
   const [categoria, setCategoria] = useState('');
+  
+  // Estados de erro
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleOpenPopup = () => {
     setIsPopupOpen(true);
@@ -62,10 +70,43 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
     setCategoria('');
   };
 
+  const validarFormulario = (): boolean => {
+    const novosErros: ValidationError = {};
+
+    // ID
+    if (!validarCampoObrigatorio(id)) {
+      novosErros.id = 'ID é obrigatório';
+    }
+
+    // Nome
+    if (!validarCampoObrigatorio(nome, 3)) {
+      novosErros.nome = 'Nome deve ter no mínimo 3 caracteres';
+    }
+
+    // Valor
+    if (!validarCampoObrigatorio(valorCentavos)) {
+      novosErros.valorCentavos = 'Valor é obrigatório';
+    } else if (!validarValorPositivo(valorCentavos)) {
+      novosErros.valorCentavos = 'Valor deve ser um número positivo';
+    }
+
+    // Intervalo
+    if (!validarCampoObrigatorio(intervalo)) {
+      novosErros.intervalo = 'Intervalo é obrigatório';
+    }
+
+    // Categoria
+    if (!validarCampoObrigatorio(categoria)) {
+      novosErros.categoria = 'Categoria é obrigatória';
+    }
+
+    setErrors(novosErros);
+    return Object.keys(novosErros).length === 0;
+  };
+
   const handleSave = () => {
-    // Validação básica
-    if (!id || !nome || !valorCentavos || !intervalo || !categoria) {
-      alert('Preencha todos os campos obrigatórios!');
+    if (!validarFormulario()) {
+      alert('Por favor, corrija os erros no formulário!');
       return;
     }
 
@@ -114,43 +155,35 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
           <PopupBody>
             <p>Aqui você pode gerenciar seus planos.</p>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Id *
-              </label>
-              <input 
+            <FormField>
+              <FormLabel>Id *</FormLabel>
+              <FormInput
                 type="text" 
                 placeholder="Número identificador"
                 value={id}
-                onChange={(e) => setId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
+                onChange={(e) => {
+                  setId(e.target.value);
+                  if (errors.id) setErrors({ ...errors, id: '' });
                 }}
+                hasError={!!errors.id}
               />
-            </div>
+              {errors.id && <ErrorMessage>{errors.id}</ErrorMessage>}
+            </FormField>
 
-            <div style={{ marginTop: '20px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Nome do Plano: *
-              </label>
-              <input 
+            <FormField>
+              <FormLabel>Nome do Plano *</FormLabel>
+              <FormInput
                 type="text" 
                 placeholder="Digite o nome do plano"
                 value={nome}
-                onChange={(e) => setNome(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
+                onChange={(e) => {
+                  setNome(e.target.value);
+                  if (errors.nome) setErrors({ ...errors, nome: '' });
                 }}
+                hasError={!!errors.nome}
               />
-            </div>
+              {errors.nome && <ErrorMessage>{errors.nome}</ErrorMessage>}
+            </FormField>
 
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
@@ -171,43 +204,35 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
               />
             </div>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Valor em centavos: *
-              </label>
-              <input 
+            <FormField>
+              <FormLabel>Valor em centavos *</FormLabel>
+              <FormInput
                 type="text" 
-                placeholder="9900"
+                placeholder="9900 (equivale a R$ 99,00)"
                 value={valorCentavos}
-                onChange={(e) => setValorCentavos(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
+                onChange={(e) => {
+                  setValorCentavos(e.target.value.replace(/\D/g, ''));
+                  if (errors.valorCentavos) setErrors({ ...errors, valorCentavos: '' });
                 }}
+                hasError={!!errors.valorCentavos}
               />
-            </div>
+              {errors.valorCentavos && <ErrorMessage>{errors.valorCentavos}</ErrorMessage>}
+            </FormField>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Intervalo *
-              </label>
-              <input 
+            <FormField>
+              <FormLabel>Intervalo *</FormLabel>
+              <FormInput
                 type="text" 
                 placeholder="Mensal, Semestral, Anual ou Consultoria"
                 value={intervalo}
-                onChange={(e) => setIntervalo(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
+                onChange={(e) => {
+                  setIntervalo(e.target.value);
+                  if (errors.intervalo) setErrors({ ...errors, intervalo: '' });
                 }}
+                hasError={!!errors.intervalo}
               />
-            </div>
+              {errors.intervalo && <ErrorMessage>{errors.intervalo}</ErrorMessage>}
+            </FormField>
 
             <div style={{ marginTop: '16px' }}>
               <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
@@ -247,24 +272,20 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
               />
             </div>
 
-            <div style={{ marginTop: '16px' }}>
-              <label style={{ display: 'block', marginBottom: '8px', fontWeight: '600', textAlign: 'left' }}>
-                Categoria*
-              </label>
-              <input 
+            <FormField>
+              <FormLabel>Categoria *</FormLabel>
+              <FormInput
                 type="text" 
                 placeholder="Musculação, luta..."
                 value={categoria}
-                onChange={(e) => setCategoria(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '10px',
-                  borderRadius: '6px',
-                  border: '1px solid #ddd',
-                  fontSize: '14px'
+                onChange={(e) => {
+                  setCategoria(e.target.value);
+                  if (errors.categoria) setErrors({ ...errors, categoria: '' });
                 }}
+                hasError={!!errors.categoria}
               />
-            </div>
+              {errors.categoria && <ErrorMessage>{errors.categoria}</ErrorMessage>}
+            </FormField>
           </PopupBody>
 
           <PopupFooter>

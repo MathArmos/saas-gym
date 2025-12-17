@@ -16,6 +16,14 @@ export const SideBarContainer = styled.div`
   flex-direction: column;
   gap: 20px;
   border-right: 1px solid ${({ theme }) => theme.border};
+  
+  /* Esconde a scrollbar mas mantém a funcionalidade */
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+  
+  &::-webkit-scrollbar {
+    display: none; /* Chrome/Safari/Opera */
+  }
 `;
 
 export const Logo = styled.div`
