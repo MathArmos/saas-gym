@@ -69,7 +69,7 @@ export const HistoricoModal: React.FC<HistoricoModalProps> = ({
 
         <PopupBody>
           {historico.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+            <div style={{ textAlign: 'center', padding: '40px', color: '#666', fontFamily: 'Poppins, sans-serif' }}>
               Nenhum histórico disponível.
             </div>
           ) : (

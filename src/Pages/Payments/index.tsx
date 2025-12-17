@@ -302,7 +302,7 @@ function Payments() {
                 </TableHeader>
 
                 {pagamentosFiltrados.length === 0 ? (
-                    <div style={{ textAlign: 'center', padding: '40px', color: '#666' }}>
+                    <div style={{ textAlign: 'center', padding: '40px', color: '#666', fontFamily: 'Poppins, sans-serif' }}>
                         {searchTerm || filtroStatus !== 'todos' || filtroPlano !== 'todos' 
                             ? 'Nenhum resultado encontrado.' 
                             : 'Nenhum pagamento cadastrado ainda.'}
