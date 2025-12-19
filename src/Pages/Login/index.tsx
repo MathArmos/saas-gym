@@ -1,6 +1,31 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { GiSpartanHelmet } from 'react-icons/gi';
+import { FiCheck } from 'react-icons/fi';
+import {
+  LoginContainer,
+  LoginWrapper,
+  HeroCard,
+  HeroIcon,
+  HeroTitle,
+  HeroSubtitle,
+  HeroFeatures,
+  FeatureItem,
+  LoginCard,
+  LoginHeader,
+  LoginLogo,
+  LoginTitle,
+  LoginSubtitle,
+  LoginForm,
+  FormGroup,
+  Label,
+  Input,
+  LoginButton,
+  TestCredentials,
+  TestTitle,
+  TestInfo
+} from './style';
 
 function Login() {
   const { login } = useAuth();
@@ -24,140 +49,76 @@ function Login() {
   };
 
   return (
-    <div style={{ 
-      display: 'flex', 
-      justifyContent: 'center', 
-      alignItems: 'center', 
-      height: '100vh',
-      background: '#1a1919'
-    }}>
-      <form onSubmit={handleSubmit} style={{
-        background: '#2a2a2a',
-        padding: '40px',
-        borderRadius: '12px',
-        width: '400px',
-        boxShadow: '0 8px 20px rgba(0, 0, 0, 0.5)'
-      }}>
-        <h1 style={{ 
-          color: '#A78BFA', 
-          marginBottom: '8px',
-          fontSize: '32px',
-          textAlign: 'center'
-        }}>
-          🏋️‍♂️ Academia Exemplo
-        </h1>
-        <p style={{
-          color: '#888',
-          textAlign: 'center',
-          marginBottom: '32px',
-          fontSize: '14px'
-        }}>
-          Sistema de Gerenciamento
-        </p>
-        
-        <div style={{ marginBottom: '16px' }}>
-          <label style={{ 
-            color: '#fff', 
-            display: 'block', 
-            marginBottom: '8px',
-            fontSize: '14px',
-            fontWeight: '600'
-          }}>
-            Email
-          </label>
-          <input 
-            type="email" 
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="admin@academia.example"
-            required
-            style={{
-              width: '100%',
-              padding: '12px',
-              borderRadius: '6px',
-              border: '1px solid #444',
-              background: '#1a1a1a',
-              color: '#fff',
-              fontSize: '14px',
-              outline: 'none'
-            }}
-          />
-        </div>
+    <LoginContainer>
+      <LoginWrapper>
+        <HeroCard>
+          <HeroIcon>
+            <GiSpartanHelmet color="#ffffff" />
+          </HeroIcon>
+          <HeroTitle>ACADEMIA EXEMPLO</HeroTitle>
+          <HeroSubtitle>Transforme sua academia em uma máquina de guerra!</HeroSubtitle>
+          <HeroFeatures>
+            <FeatureItem>
+              <FiCheck />
+              <span>Gestão completa de membros</span>
+            </FeatureItem>
+            <FeatureItem>
+              <FiCheck />
+              <span>Controle de pagamentos</span>
+            </FeatureItem>
+            <FeatureItem>
+              <FiCheck />
+              <span>Relatórios em tempo real</span>
+            </FeatureItem>
+            <FeatureItem>
+              <FiCheck />
+              <span>Acesso de qualquer lugar</span>
+            </FeatureItem>
+          </HeroFeatures>
+        </HeroCard>
 
-        <div style={{ marginBottom: '24px' }}>
-          <label style={{ 
-            color: '#fff', 
-            display: 'block', 
-            marginBottom: '8px',
-            fontSize: '14px',
-            fontWeight: '600'
-          }}>
-            Senha
-          </label>
-          <input 
-            type="password" 
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="123456"
-            required
-            style={{
-              width: '100%',
-              padding: '12px',
-              borderRadius: '6px',
-              border: '1px solid #444',
-              background: '#1a1a1a',
-              color: '#fff',
-              fontSize: '14px',
-              outline: 'none'
-            }}
-          />
-        </div>
+        <LoginCard>
+          <LoginHeader>
+            <LoginLogo>⚔️</LoginLogo>
+            <LoginTitle>Bem-vindo</LoginTitle>
+            <LoginSubtitle>Faça login para continuar</LoginSubtitle>
+          </LoginHeader>
 
-        <button 
-          type="submit"
-          disabled={loading}
-          style={{
-            width: '100%',
-            padding: '12px',
-            borderRadius: '6px',
-            border: 'none',
-            background: loading ? '#6b4fa3' : '#8B5CF6',
-            color: '#fff',
-            fontSize: '16px',
-            fontWeight: 'bold',
-            cursor: loading ? 'not-allowed' : 'pointer',
-            opacity: loading ? 0.6 : 1
-          }}
-        >
-          {loading ? 'Entrando...' : 'Entrar'}
-        </button>
+          <LoginForm onSubmit={handleSubmit}>
+            <FormGroup>
+              <Label>Email</Label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="seu@email.com"
+                required
+              />
+            </FormGroup>
 
-        <div style={{
-          marginTop: '24px',
-          padding: '16px',
-          background: '#1a1a1a',
-          borderRadius: '6px',
-          border: '1px solid #333'
-        }}>
-          <p style={{ 
-            color: '#888', 
-            fontSize: '12px', 
-            marginBottom: '8px',
-            textAlign: 'center'
-          }}>
-            🧪 Credenciais de Teste:
-          </p>
-          <p style={{ 
-            color: '#A78BFA', 
-            fontSize: '13px',
-            textAlign: 'center',
-            fontFamily: 'monospace'
-          }}>
-            admin@academia.example / 123456
-          </p>
-        </div>
-      </form>
-    </div>
+            <FormGroup>
+              <Label>Senha</Label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
+            </FormGroup>
+
+            <LoginButton type="submit" loading={loading} disabled={loading}>
+              {loading ? 'Entrando...' : 'Entrar'}
+            </LoginButton>
+          </LoginForm>
+
+          <TestCredentials>
+            <TestTitle>🧪 CREDENCIAIS DE TESTE</TestTitle>
+            <TestInfo>admin@academia.example / 123456</TestInfo>
+          </TestCredentials>
+        </LoginCard>
+      </LoginWrapper>
+    </LoginContainer>
   );
 }
 
