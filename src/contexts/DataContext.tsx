@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
 import { getPlanos, getMembros, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
+import { useAuth } from '../hooks/useAuth';
 
 interface Plano {
   id: string;
@@ -48,11 +49,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [membros, setMembros] = useState<Membro[]>([]);
   const [loading, setLoading] = useState(true);
+  const { isAuthenticated } = useAuth();
 
-  // Carrega dados iniciais (apenas 1 vez)
+  // Carrega dados apenas se autenticado
   useEffect(() => {
-    loadInitialData();
-  }, []);
+    if (isAuthenticated) {
+      loadInitialData();
+    } else {
+      setLoading(false);
+    }
+  }, [isAuthenticated]);
 
   const loadInitialData = async () => {
     try {

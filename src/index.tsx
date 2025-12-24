@@ -40,11 +40,13 @@ const router = createBrowserRouter([
 ]);
 
 createRoot(document.getElementById('root') as HTMLElement).render(
-    <AuthProvider>
-        <DataProvider>
-            <ThemeProvider>  
-                <RouterProvider router={router} />
-            </ThemeProvider>
-        </DataProvider>
-    </AuthProvider>
+    <React.StrictMode>
+        <ThemeProvider>
+            <AuthProvider>
+                <DataProvider>
+                    <RouterProvider router={router} />
+                </DataProvider>
+            </AuthProvider>
+        </ThemeProvider>
+    </React.StrictMode>
 );
