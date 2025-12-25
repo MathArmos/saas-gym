@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/inter": "^5.2.8",
     "@fontsource/poppins": "^5.2.7",
     "axios": "^1.13.2",
     "css": "^3.0.0",
@@ -20,7 +21,7 @@
     "react-dom": "^19.2.0",
     "react-icons": "^5.5.0",
     "react-router-dom": "^7.9.6",
-    "recharts": "^3.5.1",
+    "recharts": "^3.6.0",
     "styled-components": "^6.1.19"
   },
   "devDependencies": {

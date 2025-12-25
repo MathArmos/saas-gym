@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { getPlanos, getMembros, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
+import { getPlanos, getMembros, getPagamentos, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
 import { useAuth } from '../hooks/useAuth';
 
 interface Plano {
@@ -32,12 +32,25 @@ interface Membro {
   paymentMethod: string;
 }
 
+interface Pagamento {
+  id: string;
+  membroId: string;
+  planoId: string;
+  valor: number;
+  dataVencimento: string;
+  dataPagamento?: string;
+  status: 'pago' | 'pendente' | 'atrasado';
+  metodoPagamento: string;
+}
+
 interface DataContextType {
   planos: Plano[];
   membros: Membro[];
+  pagamentos: Pagamento[];
   loading: boolean;
   refreshPlanos: () => Promise<void>;
   refreshMembros: () => Promise<void>;
+  refreshPagamentos: () => Promise<void>;
   addPlano: (plano: Plano) => Promise<void>;
   updatePlano: (id: string, plano: Plano) => Promise<void>;
   deletePlano: (id: string) => Promise<void>;
@@ -48,6 +61,7 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [membros, setMembros] = useState<Membro[]>([]);
+  const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAuthenticated } = useAuth();
 
@@ -63,12 +77,14 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [planosData, membrosData] = await Promise.all([
+      const [planosData, membrosData, pagamentosData] = await Promise.all([
         getPlanos(),
-        getMembros()
+        getMembros(),
+        getPagamentos()
       ]);
       setPlanos(planosData);
       setMembros(membrosData);
+      setPagamentos(pagamentosData);
       console.log('✅ Dados carregados no cache global');
     } catch (error) {
       console.error('❌ Erro ao carregar dados:', error);
@@ -97,6 +113,18 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('🔄 Membros atualizados');
     } catch (error) {
       console.error('❌ Erro ao atualizar membros:', error);
+      throw error;
+    }
+  };
+
+  // Recarrega pagamentos do servidor
+  const refreshPagamentos = async () => {
+    try {
+      const data = await getPagamentos();
+      setPagamentos(data);
+      console.log('🔄 Pagamentos atualizados');
+    } catch (error) {
+      console.error('❌ Erro ao atualizar pagamentos:', error);
       throw error;
     }
   };
@@ -163,9 +191,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       value={{
         planos,
         membros,
+        pagamentos,
         loading,
         refreshPlanos,
         refreshMembros,
+        refreshPagamentos,
         addPlano,
         updatePlano,
         deletePlano

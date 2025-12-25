@@ -31,10 +31,10 @@ Sistema de gerenciamento completo para academias com foco em:
 
 | Módulo | Status | Funcionalidades |
 |--------|--------|-----------------|
+| **Dashboard** | ✅ 100% | Métricas, gráficos (Recharts), análise visual |
 | **Membros** | ✅ 100% | CRUD completo, busca, filtros, arquivamento |
 | **Planos** | ✅ 100% | Listagem, cadastro, visualização em cards |
 | **Pagamentos** | ✅ 100% | CRUD, filtros, histórico, ações contextuais |
-| **Dashboard** | 🚧 0% | Estrutura criada |
 | **Treinadores** | ⏳ 0% | Não iniciado |
 | **Agendamentos** | ⏳ 0% | Não iniciado |
 | **Relatórios** | ⏳ 0% | Não iniciado |
@@ -47,6 +47,7 @@ Sistema de gerenciamento completo para academias com foco em:
 - React 19.2.0 + TypeScript 5.9.3
 - Vite 7.2.2 (build tool)
 - React Router DOM 7.9.6
+- Recharts 2.15.0 (gráficos)
 
 ### Estilização
 - Styled Components 6.1.19
@@ -82,10 +83,10 @@ src/
 │   └── ThemeContext    # Tema (dark/light)
 ├── hooks/              # Custom hooks
 ├── Pages/              # Páginas da aplicação
+│   ├── Home/          # ✅ Dashboard (métricas + gráficos)
 │   ├── Members/       # ✅ Gestão de membros
 │   ├── Plan/          # ✅ Gestão de planos
 │   ├── Payments/      # ✅ Gestão de pagamentos
-│   ├── Home/          # 🚧 Dashboard
 │   └── Login/         # ✅ Tela de login
 ├── utils/              # Funções utilitárias
 │   └── validations.ts # ✅ Validações básicas
@@ -152,6 +153,48 @@ interface Plano {
 - Edição e exclusão de planos
 - Converter `ativo` para boolean
 - Converter `valorCentavos` para number
+
+---
+
+### 4️⃣ Dashboard
+
+**Funcionalidades:**
+- 4 cards de métricas principais:
+  - Receita total do mês
+  - Receita prevista
+  - Assinaturas ativas
+  - Taxa de inadimplência
+- 6 gráficos interativos (Recharts):
+  - Receita mensal (linha)
+  - Status de pagamentos (pizza)
+  - Comparativo mensal receita vs meta (barras)
+  - Taxa de inadimplência ao longo do tempo (linha)
+  - Membros por plano (barras)
+  - Crescimento de membros (área)
+- Loading states
+- Empty states
+- Responsivo
+- Consome dados do DataContext (cache global)
+
+**Estrutura de Dados:**
+```typescript
+interface Pagamento {
+  id: string;
+  membroId: string;
+  planoId: string;
+  valor: number;
+  dataVencimento: string;
+  dataPagamento?: string;
+  status: 'pago' | 'pendente' | 'atrasado';
+  metodoPagamento: string;
+}
+```
+
+**Cálculos:**
+- Receita total = soma pagamentos do mês com status "pago"
+- Receita prevista = soma todos pagamentos do mês
+- Assinaturas ativas = count membros com status "ativo"
+- Taxa inadimplência = (atrasados / total) * 100
 
 ---
 
@@ -229,21 +272,21 @@ O arquivo `uikit.ts` centraliza **45+ componentes reutilizáveis**:
 ## 🌐 ESTADO GLOBAL (DataContext)
 
 ### Problema Resolvido
-Antes: Cada página carregava `planos` e `membros` independentemente
+Antes: Cada página carregava `planos`, `membros` e `pagamentos` independentemente
 - Members → 1 request planos
-- Payments → 1 request planos + 1 request membros
-- Plan → 1 request planos
-- **Total: 5 requests** 😱
+- Payments → 1 request planos + 1 request membros + 1 request pagamentos
+- Dashboard → 1 request planos + 1 request membros + 1 request pagamentos
+- **Total: 8 requests** 😱
 
 Depois: Cache global compartilhado
-- **Total: 2 requests** (1 planos + 1 membros) ⚡
-- **Redução de 60%!**
+- **Total: 3 requests** (1 planos + 1 membros + 1 pagamentos) ⚡
+- **Redução de 62%!**
 
 ### Como Funciona
 
 ```typescript
 // DataContext carrega dados 1 vez ao abrir o app
-const { planos, membros, loading } = useData();
+const { planos, membros, pagamentos, loading } = useData();
 
 // Funções CRUD com cache híbrido
 addPlano(plano) {
@@ -298,8 +341,9 @@ Senha: 123456
 - [x] Corrigir bugs críticos
 - [x] Estrutura de autenticação (mock)
 - [x] Gerenciamento de estado global
-- [x] Módulos: Members, Plan, Payments
+- [x] Módulos: Dashboard, Members, Plan, Payments
 - [x] Validações básicas no frontend
+- [x] Dashboard com gráficos (Recharts)
 
 ### 🔴 Prioridade ALTA
 
@@ -316,7 +360,6 @@ Senha: 123456
 ### 🟡 Prioridade MÉDIA
 
 **7. Completar Módulos**
-- [ ] Dashboard com gráficos (Recharts)
 - [ ] Treinadores (CRUD)
 - [ ] Agendamentos (calendário)
 - [ ] Relatórios (exportação PDF/Excel)
