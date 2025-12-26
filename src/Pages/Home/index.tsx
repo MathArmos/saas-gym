@@ -192,7 +192,7 @@ function Home() {
                 <YAxis stroke="#888" />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number) => `R$ ${value.toLocaleString('pt-BR')}`}
+                  formatter={(value: number | undefined) => value ? [`R$ ${value.toLocaleString('pt-BR')}`, ''] : ['', '']}
                 />
                 <Line type="monotone" dataKey="receita" stroke="#8b5cf6" strokeWidth={3} />
               </LineChart>
@@ -208,7 +208,7 @@ function Home() {
                   cx="50%"
                   cy="50%"
                   labelLine={false}
-                  label={({ name, percent }) => `${name}: ${(percent * 100).toFixed(0)}%`}
+                  label={({ name, percent }) => `${name}: ${percent ? (percent * 100).toFixed(0) : 0}%`}
                   outerRadius={100}
                   fill="#8884d8"
                   dataKey="value"
@@ -234,7 +234,7 @@ function Home() {
                 <YAxis stroke="#888" />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number) => `R$ ${value.toLocaleString('pt-BR')}`}
+                  formatter={(value: number | undefined) => value ? [`R$ ${value.toLocaleString('pt-BR')}`, ''] : ['', '']}
                 />
                 <Legend />
                 <Bar dataKey="receita" fill="#10b981" name="Receita" />
@@ -252,7 +252,7 @@ function Home() {
                 <YAxis stroke="#888" />
                 <Tooltip 
                   contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number) => `${value}%`}
+                  formatter={(value: number | undefined) => value ? [`${value}%`, ''] : ['', '']}
                 />
                 <Line type="monotone" dataKey="taxa" stroke="#ef4444" strokeWidth={3} />
               </LineChart>
