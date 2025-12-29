@@ -335,7 +335,6 @@ export const Container = styled.div`
   flex: 1;  
   overflow-y: auto; 
   max-height: calc(85vh - 200px); 
-  margin-bottom: 80px;  
   box-shadow: ${({ theme }) => theme.shadow};
   border: 1px solid ${({ theme }) => theme.border};
 `;
