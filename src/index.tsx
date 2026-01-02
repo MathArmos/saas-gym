@@ -14,6 +14,7 @@ import Plan from "./Pages/Plan";
 import Layout from "./Components/Layout";
 import Members from "./Pages/Members";
 import Payments from "./Pages/Payments";
+import Trainers from "./Pages/Trainers";
 import ProtectedRoute from './Components/ProtectedRoute';
 import Home from "./Pages/Home";
 
@@ -28,7 +29,7 @@ const router = createBrowserRouter([
             { path: "/", element: <Home /> },
             { path: "/planos", element: <Plan /> },
             { path: "/membros", element: <Members/> },
-            { path: "/treinadores", element: <h1>Treinadores</h1> },
+            { path: "/treinadores", element: <Trainers /> },
             { path: "/agendamentos", element: <h1>Agendamentos</h1> },
             { path: "/pagamentos", element: <Payments/> },
             { path: "/relatorios", element: <h1>Relatórios</h1> },

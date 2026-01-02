@@ -35,7 +35,7 @@ Sistema de gerenciamento completo para academias com foco em:
 | **Membros** | ✅ 100% | CRUD completo, busca, filtros, arquivamento |
 | **Planos** | ✅ 100% | Listagem, cadastro, visualização em cards |
 | **Pagamentos** | ✅ 100% | CRUD, filtros, histórico, ações contextuais |
-| **Treinadores** | ⏳ 0% | Não iniciado |
+| **Treinadores** | ✅ 100% | CRUD completo, validações (CPF, CREF), busca |
 | **Agendamentos** | ⏳ 0% | Não iniciado |
 | **Relatórios** | ⏳ 0% | Não iniciado |
 
@@ -87,6 +87,7 @@ src/
 │   ├── Members/       # ✅ Gestão de membros
 │   ├── Plan/          # ✅ Gestão de planos
 │   ├── Payments/      # ✅ Gestão de pagamentos
+│   ├── Trainers/      # ✅ Gestão de treinadores
 │   └── Login/         # ✅ Tela de login
 ├── utils/              # Funções utilitárias
 │   └── validations.ts # ✅ Validações básicas
@@ -94,6 +95,40 @@ src/
 ├── uikit.ts            # Design System (45+ componentes)
 └── index.tsx           # Entry point
 ```
+
+---
+
+### 5️⃣ Treinadores
+
+**Funcionalidades:**
+- CRUD completo (criar, editar, arquivar, excluir)
+- Busca por nome, especialidade ou status
+- Validações (CPF, email, telefone, CREF)
+- Auto-formatação (CPF, telefone, CREF)
+- Modais de criação e edição
+- Confirmação de ações críticas
+
+**Estrutura de Dados:**
+```typescript
+interface Treinador {
+  id: string;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  email: string;
+  especialidade: string;    // Musculação
+  cref: string;             // Ex: 123456-G/SP
+  dataContratacao: string;
+  status: 'ativo' | 'inativo' | 'arquivado';
+}
+```
+
+**Validações:**
+- CPF: 11 dígitos com formatação automática
+- Email: formato válido
+- Telefone: 10-11 dígitos com formatação
+- CREF: mínimo 6 dígitos (formato: 123456-G/SP)
+- Data de contratação: obrigatória
 
 ---
 
@@ -341,7 +376,7 @@ Senha: 123456
 - [x] Corrigir bugs críticos
 - [x] Estrutura de autenticação (mock)
 - [x] Gerenciamento de estado global
-- [x] Módulos: Dashboard, Members, Plan, Payments
+- [x] Módulos: Dashboard, Members, Plan, Payments, Trainers
 - [x] Validações básicas no frontend
 - [x] Dashboard com gráficos (Recharts)
 
@@ -454,12 +489,14 @@ docs: atualiza documentação
 validarCPF(cpf: string): boolean
 validarEmail(email: string): boolean
 validarTelefone(telefone: string): boolean
+validarCREF(cref: string): boolean
 validarValorPositivo(valor: string): boolean
 validarCampoObrigatorio(valor: string, tamanhoMinimo?: number): boolean
 
 // Formatação
 formatarCPF(cpf: string): string
 formatarTelefone(telefone: string): string
+formatarCREF(cref: string): string
 ```
 
 ### Componentes de Validação (uikit.ts)

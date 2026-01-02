@@ -74,3 +74,19 @@ export const validarValorPositivo = (valor: string): boolean => {
 export const validarCampoObrigatorio = (valor: string, tamanhoMinimo: number = 1): boolean => {
   return valor.trim().length >= tamanhoMinimo;
 };
+
+// ========================================
+// CREF (Conselho Regional de Educação Física)
+// ========================================
+
+export const validarCREF = (cref: string): boolean => {
+  const crefLimpo = cref.replace(/\D/g, '');
+  return crefLimpo.length >= 6;
+};
+
+export const formatarCREF = (cref: string): string => {
+  const crefLimpo = cref.replace(/[^0-9A-Z]/gi, '').toUpperCase();
+  return crefLimpo
+    .replace(/(\d{6})([A-Z])/, '$1-$2')
+    .replace(/([A-Z])(\w{2})/, '$1/$2');
+};

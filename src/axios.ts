@@ -104,4 +104,28 @@ export const deletePagamento = async (id: string) => {
   return response.data;
 };
 
+// ========================================
+// 👨‍🏫 TREINADORES
+// ========================================
+
+export const getTreinadores = async () => {
+  const response = await api.get('/treinadores');
+  return response.data;
+};
+
+export const createTreinador = async (treinador: any) => {
+  const response = await api.post('/treinadores', treinador);
+  return response.data;
+};
+
+export const updateTreinador = async (id: string, treinador: any) => {
+  const response = await api.put(`/treinadores/${id}`, treinador);
+  return response.data;
+};
+
+export const deleteTreinador = async (id: string) => {
+  const response = await api.delete(`/treinadores/${id}`);
+  return response.data;
+};
+
 export default api;

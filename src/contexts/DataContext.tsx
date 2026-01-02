@@ -1,5 +1,5 @@
 import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { getPlanos, getMembros, getPagamentos, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
+import { getPlanos, getMembros, getPagamentos, getTreinadores, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
 import { useAuth } from '../hooks/useAuth';
 
 interface Plano {
@@ -43,14 +43,28 @@ interface Pagamento {
   metodoPagamento: string;
 }
 
+interface Treinador {
+  id: string;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  email: string;
+  especialidade: string;
+  cref: string;
+  dataContratacao: string;
+  status: 'ativo' | 'inativo' | 'arquivado';
+}
+
 interface DataContextType {
   planos: Plano[];
   membros: Membro[];
   pagamentos: Pagamento[];
+  treinadores: Treinador[];
   loading: boolean;
   refreshPlanos: () => Promise<void>;
   refreshMembros: () => Promise<void>;
   refreshPagamentos: () => Promise<void>;
+  refreshTreinadores: () => Promise<void>;
   addPlano: (plano: Plano) => Promise<void>;
   updatePlano: (id: string, plano: Plano) => Promise<void>;
   deletePlano: (id: string) => Promise<void>;
@@ -62,6 +76,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [membros, setMembros] = useState<Membro[]>([]);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
+  const [treinadores, setTreinadores] = useState<Treinador[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAuthenticated } = useAuth();
 
@@ -77,14 +92,16 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [planosData, membrosData, pagamentosData] = await Promise.all([
+      const [planosData, membrosData, pagamentosData, treinadoresData] = await Promise.all([
         getPlanos(),
         getMembros(),
-        getPagamentos()
+        getPagamentos(),
+        getTreinadores()
       ]);
       setPlanos(planosData);
       setMembros(membrosData);
       setPagamentos(pagamentosData);
+      setTreinadores(treinadoresData);
       console.log('✅ Dados carregados no cache global');
     } catch (error) {
       console.error('❌ Erro ao carregar dados:', error);
@@ -125,6 +142,18 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       console.log('🔄 Pagamentos atualizados');
     } catch (error) {
       console.error('❌ Erro ao atualizar pagamentos:', error);
+      throw error;
+    }
+  };
+
+  // Recarrega treinadores do servidor
+  const refreshTreinadores = async () => {
+    try {
+      const data = await getTreinadores();
+      setTreinadores(data);
+      console.log('🔄 Treinadores atualizados');
+    } catch (error) {
+      console.error('❌ Erro ao atualizar treinadores:', error);
       throw error;
     }
   };
@@ -192,10 +221,12 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         planos,
         membros,
         pagamentos,
+        treinadores,
         loading,
         refreshPlanos,
         refreshMembros,
         refreshPagamentos,
+        refreshTreinadores,
         addPlano,
         updatePlano,
         deletePlano
