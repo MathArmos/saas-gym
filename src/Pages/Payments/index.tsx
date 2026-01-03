@@ -321,7 +321,7 @@ function Payments() {
                                     <FiMoreVertical />
                                 </DropdownButton>
                                 <DropdownMenu isOpen={openDropdownId === pagamento.id}>
-                                    {pagamento.status === 'pendente' && (
+                                    {(pagamento.status === 'pendente' || pagamento.status === 'atrasado') && (
                                         <>
                                             <DropdownItem onClick={() => {
                                                 setPagamentoSelecionado(pagamento);

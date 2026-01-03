@@ -166,6 +166,8 @@ interface Member {
 **Funcionalidades:**
 - Listagem em cards visuais
 - Cadastro de novos planos
+- ✅ Edição de planos existentes
+- ✅ Exclusão de planos (com validação de uso)
 - Badge de status (Ativo/Inativo)
 - Empty state quando não há planos
 - Integração com DataContext (cache global)
@@ -185,7 +187,6 @@ interface Plano {
 ```
 
 **⚠️ Melhorias Futuras:**
-- Edição e exclusão de planos
 - Converter `ativo` para boolean
 - Converter `valorCentavos` para number
 
@@ -379,6 +380,7 @@ Senha: 123456
 - [x] Módulos: Dashboard, Members, Plan, Payments, Trainers
 - [x] Validações básicas no frontend
 - [x] Dashboard com gráficos (Recharts)
+- [x] Edição e exclusão de planos
 
 ### 🔴 Prioridade ALTA
 
@@ -386,11 +388,6 @@ Senha: 123456
 - [ ] Toast notifications (react-toastify)
 - [ ] Loading skeletons
 - [ ] Tratamento de erros melhorado
-
-**6. Edição/Exclusão de Planos**
-- [ ] Modal de edição
-- [ ] Confirmação de exclusão
-- [ ] Validar se plano está em uso
 
 ### 🟡 Prioridade MÉDIA
 
