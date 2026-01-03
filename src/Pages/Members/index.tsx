@@ -1,20 +1,6 @@
 import React, { useState, useEffect } from "react";
-
-import { 
-    getMembros, 
-    createMembro, 
-    updateMembro, 
-    deleteMembro 
-} from "../../axios";
+import { getMembros, createMembro, updateMembro, deleteMembro } from "../../axios";
 import { useData } from "../../hooks/useData";
-
-import { 
-    FiEdit2, 
-    FiArchive, 
-    FiTrash2, 
-    FiSearch 
-
-} from 'react-icons/fi';
 import { 
     Container, 
     HeaderItem,
@@ -23,17 +9,14 @@ import {
     DataItem,
     ButtonContainer,
     MainContent,
-    ActionsContainer,
-    ActionButton,
-    SearchContainer,
-    SearchInput,
-    SearchIcon,
     Button,
     TableRow
 } from "../../uikit";
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
+import { SearchBar, TableActionButtons, LoadingState } from "../../Components/Common";
+import { getNomePlano } from "../../utils/dataHelpers";
 
 interface Member {
   id: string;
@@ -161,23 +144,16 @@ function Members() {
         setShowConfirmDelete(false);
     }
 
-    const getNomePlano = (idPlan: string) => {
-        const plano = planos.find((p: any) => p.id === idPlan);
-        return plano ? plano.nome : 'Sem plano';
-    };
+    const getNomePlanoLocal = (idPlan: string) => getNomePlano(idPlan, planos);
 
     const membrosFiltrados = membros.filter(membro =>
         membro.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        getNomePlano(membro.idPlan).toLowerCase().includes(searchTerm.toLowerCase()) ||
+        getNomePlanoLocal(membro.idPlan).toLowerCase().includes(searchTerm.toLowerCase()) ||
         membro.status.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     if (loading) {
-        return (
-            <MainContent>
-                <TitlePage>Carregando...</TitlePage>
-            </MainContent>
-        );
+        return <LoadingState message="Carregando membros..." />;
     }
 
     return(
@@ -185,17 +161,11 @@ function Members() {
             <TitlePage>Membros</TitlePage>
             
             <Container>
-                <SearchContainer>
-                    <SearchIcon>
-                        <FiSearch />
-                    </SearchIcon>
-                    <SearchInput
-                        type="text"
-                        placeholder="Procurar por nome, plano ou status..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </SearchContainer>
+                <SearchBar
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder="Procurar por nome, plano ou status..."
+                />
 
                 <TableHeader>
                     <HeaderItem>Nome</HeaderItem>
@@ -212,34 +182,14 @@ function Members() {
                     membrosFiltrados.map((membro: any) => (
                         <TableRow key={membro.id}>
                             <DataItem>{membro.name}</DataItem>
-                            <DataItem>{getNomePlano(membro.idPlan)}</DataItem>
+                            <DataItem>{getNomePlanoLocal(membro.idPlan)}</DataItem>
                             <DataItem>{membro.status}</DataItem>
                             
-                            <ActionsContainer className="actions">
-                                <ActionButton 
-                                    variant="edit" 
-                                    onClick={() => handleEditar(membro)}
-                                    title="Editar"
-                                >
-                                    <FiEdit2 />
-                                </ActionButton>
-                                
-                                <ActionButton 
-                                    variant="archive" 
-                                    onClick={() => handleArquivar(membro)}
-                                    title="Arquivar"
-                                >
-                                    <FiArchive />
-                                </ActionButton>
-                                
-                                <ActionButton 
-                                    variant="delete" 
-                                    onClick={() => handleExcluir(membro)}
-                                    title="Excluir"
-                                >
-                                    <FiTrash2 />
-                                </ActionButton>
-                            </ActionsContainer>
+                            <TableActionButtons
+                                onEdit={() => handleEditar(membro)}
+                                onArchive={() => handleArquivar(membro)}
+                                onDelete={() => handleExcluir(membro)}
+                            />
                         </TableRow>
                     ))
                 )}

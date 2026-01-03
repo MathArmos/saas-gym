@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from "react";
 import { getTreinadores, createTreinador, updateTreinador, deleteTreinador } from "../../axios";
-import { FiEdit2, FiArchive, FiTrash2, FiSearch } from 'react-icons/fi';
 import { 
     Container, 
     HeaderItem,
@@ -9,11 +8,6 @@ import {
     DataItem,
     ButtonContainer,
     MainContent,
-    ActionsContainer,
-    ActionButton,
-    SearchContainer,
-    SearchInput,
-    SearchIcon,
     Button,
     TableRow,
     PopupOverlay,
@@ -28,6 +22,7 @@ import {
     ErrorMessage
 } from "../../uikit";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
+import { SearchBar, TableActionButtons, LoadingState } from "../../Components/Common";
 import { validarCPF, validarEmail, validarTelefone, validarCREF, validarCampoObrigatorio, formatarCPF, formatarTelefone, formatarCREF } from "../../utils/validations";
 
 interface Treinador {
@@ -247,11 +242,7 @@ function Trainers() {
     );
 
     if (loading) {
-        return (
-            <MainContent>
-                <TitlePage>Carregando...</TitlePage>
-            </MainContent>
-        );
+        return <LoadingState message="Carregando treinadores..." />;
     }
 
     return (
@@ -259,17 +250,11 @@ function Trainers() {
             <TitlePage>Treinadores</TitlePage>
             
             <Container>
-                <SearchContainer>
-                    <SearchIcon>
-                        <FiSearch />
-                    </SearchIcon>
-                    <SearchInput
-                        type="text"
-                        placeholder="Procurar por nome, especialidade ou status..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </SearchContainer>
+                <SearchBar
+                    value={searchTerm}
+                    onChange={setSearchTerm}
+                    placeholder="Procurar por nome, especialidade ou status..."
+                />
 
                 <TableHeader>
                     <HeaderItem>Nome</HeaderItem>
@@ -291,31 +276,11 @@ function Trainers() {
                             <DataItem>{treinador.cref}</DataItem>
                             <DataItem>{treinador.status}</DataItem>
                             
-                            <ActionsContainer className="actions">
-                                <ActionButton 
-                                    variant="edit" 
-                                    onClick={() => handleEditar(treinador)}
-                                    title="Editar"
-                                >
-                                    <FiEdit2 />
-                                </ActionButton>
-                                
-                                <ActionButton 
-                                    variant="archive" 
-                                    onClick={() => handleArquivar(treinador)}
-                                    title="Arquivar"
-                                >
-                                    <FiArchive />
-                                </ActionButton>
-                                
-                                <ActionButton 
-                                    variant="delete" 
-                                    onClick={() => handleExcluir(treinador)}
-                                    title="Excluir"
-                                >
-                                    <FiTrash2 />
-                                </ActionButton>
-                            </ActionsContainer>
+                            <TableActionButtons
+                                onEdit={() => handleEditar(treinador)}
+                                onArchive={() => handleArquivar(treinador)}
+                                onDelete={() => handleExcluir(treinador)}
+                            />
                         </TableRow>
                     ))
                 )}
