@@ -32,6 +32,8 @@ import { useData } from "../../hooks/useData";
 import { DetalhesModal } from "./DetalhesModal";
 import { HistoricoModal } from "./HistoricoModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
+import { showSuccess, showError } from "../../utils/toast";
+import { SkeletonLoader } from "../../Components/Common";
 
 interface Pagamento {
     id: string;
@@ -90,7 +92,7 @@ function Payments() {
             setPagamentos(dadosPagamentos);
         } catch (error) {
             console.error('Erro ao carregar dados:', error);
-            alert('Erro ao carregar dados!');
+            showError('Erro ao carregar pagamentos!');
         } finally {
             setLoading(false);
         }
@@ -181,10 +183,10 @@ function Payments() {
                 ]
             });
             await carregarDados();
-            alert('Pagamento marcado como pago!');
+            showSuccess('Pagamento marcado como pago!');
         } catch (error) {
             console.error('Erro:', error);
-            alert('Erro ao marcar como pago!');
+            showError('Erro ao marcar como pago!');
         }
         setShowConfirmPago(false);
     };
@@ -206,10 +208,10 @@ function Payments() {
                 ]
             });
             await carregarDados();
-            alert('Cobrança cancelada!');
+            showSuccess('Cobrança cancelada!');
         } catch (error) {
             console.error('Erro:', error);
-            alert('Erro ao cancelar cobrança!');
+            showError('Erro ao cancelar cobrança!');
         }
         setShowConfirmCancelar(false);
     };
@@ -230,10 +232,10 @@ function Payments() {
                 ]
             });
             await carregarDados();
-            alert('Cobrança reenviada com sucesso!');
+            showSuccess('Cobrança reenviada com sucesso!');
         } catch (error) {
             console.error('Erro:', error);
-            alert('Erro ao reenviar cobrança!');
+            showError('Erro ao reenviar cobrança!');
         }
         setShowConfirmReenviar(false);
     };
@@ -253,7 +255,12 @@ function Payments() {
     if (loading) {
         return (
             <MainContent>
-                <TitlePage>Carregando...</TitlePage>
+                <TitlePage>Pagamentos</TitlePage>
+                <Container>
+                    <SkeletonLoader height="50px" />
+                    <SkeletonLoader height="40px" />
+                    <SkeletonLoader rows={8} height="60px" gap="8px" />
+                </Container>
             </MainContent>
         );
     }

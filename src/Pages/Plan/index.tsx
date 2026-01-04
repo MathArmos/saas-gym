@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import GerenciarPlanos from './GerenciarPlanos';
 import { useData } from '../../hooks/useData';
 import { FiEdit2, FiTrash2 } from 'react-icons/fi';
+import { showSuccess, showError, showWarning } from '../../utils/toast';
+import { SkeletonLoader } from '../../Components/Common';
 import { 
   EmptyStateIcon, 
   EmptyStateTitle, 
@@ -71,10 +73,10 @@ const Plan: React.FC = () => {
   const handleAdicionarPlano = async (novoPlano: Plano) => {
     try {
       await addPlano(novoPlano);
-      alert('Plano criado com sucesso!');
+      showSuccess('Plano criado com sucesso!');
     } catch (error) {
       console.error('Erro ao criar plano:', error);
-      alert('Erro ao criar plano!');
+      showError('Erro ao criar plano!');
     }
   };
 
@@ -148,10 +150,10 @@ const Plan: React.FC = () => {
       setIsEditModalOpen(false);
       setPlanoEditando(null);
       resetForm();
-      alert('Plano atualizado com sucesso!');
+      showSuccess('Plano atualizado com sucesso!');
     } catch (error) {
       console.error('Erro ao atualizar plano:', error);
-      alert('Erro ao atualizar plano!');
+      showError('Erro ao atualizar plano!');
     }
   };
 
@@ -159,7 +161,7 @@ const Plan: React.FC = () => {
     const membrosComPlano = membros.filter(m => m.idPlan === plano.id);
     
     if (membrosComPlano.length > 0) {
-      alert(`Não é possível excluir este plano. Existem ${membrosComPlano.length} membro(s) vinculado(s) a ele.`);
+      showWarning(`Não é possível excluir este plano. Existem ${membrosComPlano.length} membro(s) vinculado(s) a ele.`);
       return;
     }
     
@@ -172,10 +174,10 @@ const Plan: React.FC = () => {
 
     try {
       await deletePlano(planoParaExcluir.id);
-      alert('Plano excluído com sucesso!');
+      showSuccess('Plano excluído com sucesso!');
     } catch (error) {
       console.error('Erro ao excluir plano:', error);
-      alert('Erro ao excluir plano!');
+      showError('Erro ao excluir plano!');
     }
     setShowConfirmDelete(false);
     setPlanoParaExcluir(null);
@@ -189,7 +191,10 @@ const Plan: React.FC = () => {
   if (loading) {
     return (
       <MainContent>
-        <TitlePage>Carregando...</TitlePage>
+        <TitlePage>Planos da Academia</TitlePage>
+        <Container>
+          <SkeletonLoader rows={3} height="200px" gap="16px" />
+        </Container>
       </MainContent>
     );
   }
