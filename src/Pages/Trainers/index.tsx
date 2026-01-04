@@ -22,8 +22,9 @@ import {
     ErrorMessage
 } from "../../uikit";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
-import { SearchBar, TableActionButtons, LoadingState } from "../../Components/Common";
+import { SearchBar, TableActionButtons, SkeletonLoader } from "../../Components/Common";
 import { validarCPF, validarEmail, validarTelefone, validarCREF, validarCampoObrigatorio, formatarCPF, formatarTelefone, formatarCREF } from "../../utils/validations";
+import { showSuccess, showError } from "../../utils/toast";
 
 interface Treinador {
   id: string;
@@ -73,7 +74,7 @@ function Trainers() {
             setTreinadores(dados);
         } catch (error) {
             console.error('Erro ao carregar treinadores:', error);
-            alert('Erro ao carregar treinadores!');
+            showError('Erro ao carregar treinadores!');
         } finally {
             setLoading(false);
         }
@@ -151,10 +152,10 @@ function Trainers() {
             await carregarDados();
             setIsCreateModalOpen(false);
             resetForm();
-            alert('Treinador cadastrado com sucesso!');
+            showSuccess('Treinador cadastrado com sucesso!');
         } catch (error) {
             console.error('Erro ao criar treinador:', error);
-            alert('Erro ao cadastrar treinador!');
+            showError('Erro ao cadastrar treinador!');
         }
     };
 
@@ -185,10 +186,10 @@ function Trainers() {
             setIsEditModalOpen(false);
             setTreinadorEditando(null);
             resetForm();
-            alert('Treinador atualizado com sucesso!');
+            showSuccess('Treinador atualizado com sucesso!');
         } catch (error) {
             console.error('Erro ao atualizar treinador:', error);
-            alert('Erro ao atualizar treinador!');
+            showError('Erro ao atualizar treinador!');
         }
     };
 
@@ -206,10 +207,10 @@ function Trainers() {
                 status: 'arquivado'
             });
             await carregarDados();
-            alert('Treinador arquivado com sucesso!');
+            showSuccess('Treinador arquivado com sucesso!');
         } catch (error) {
             console.error('Erro ao arquivar:', error);
-            alert('Erro ao arquivar treinador!');
+            showError('Erro ao arquivar treinador!');
         }
         setShowConfirmArchive(false);
         setTreinadorParaArquivar(null);
@@ -226,10 +227,10 @@ function Trainers() {
         try {
             await deleteTreinador(treinadorParaExcluir.id);
             setTreinadores(treinadores.filter(t => t.id !== treinadorParaExcluir.id));
-            alert('Treinador excluído com sucesso!');
+            showSuccess('Treinador excluído com sucesso!');
         } catch (error) {
             console.error('Erro ao excluir:', error);
-            alert('Erro ao excluir treinador!');
+            showError('Erro ao excluir treinador!');
         }
         setShowConfirmDelete(false);
         setTreinadorParaExcluir(null);
@@ -242,7 +243,15 @@ function Trainers() {
     );
 
     if (loading) {
-        return <LoadingState message="Carregando treinadores..." />;
+        return (
+            <MainContent>
+                <TitlePage>Treinadores</TitlePage>
+                <Container>
+                    <SkeletonLoader height="50px" />
+                    <SkeletonLoader rows={8} height="60px" gap="8px" />
+                </Container>
+            </MainContent>
+        );
     }
 
     return (

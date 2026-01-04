@@ -15,8 +15,9 @@ import {
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
-import { SearchBar, TableActionButtons, LoadingState } from "../../Components/Common";
+import { SearchBar, TableActionButtons, SkeletonLoader } from "../../Components/Common";
 import { getNomePlano } from "../../utils/dataHelpers";
+import { showSuccess, showError } from "../../utils/toast";
 
 interface Member {
   id: string;
@@ -64,7 +65,7 @@ function Members() {
             setMembros(dadosMembros);
         } catch (error) {
             console.error('Erro ao carregar dados:', error);
-            alert('Erro ao carregar dados!');
+            showError('Erro ao carregar membros!');
         } finally {
             setLoading(false);
         }
@@ -75,11 +76,11 @@ function Members() {
             
             const membroSalvo = await createMembro(novoMembro);
             setMembros([...membros, membroSalvo]);            
-            alert('Membro cadastrado com sucesso!');
+            showSuccess('Membro cadastrado com sucesso!');
         
         } catch (error) {
             console.error('Erro ao cadastrar membro:', error);
-            alert('Erro ao cadastrar membro!');
+            showError('Erro ao cadastrar membro!');
         }
     };
 
@@ -94,11 +95,11 @@ function Members() {
             await updateMembro(membroAtualizado.id, membroAtualizado);
             await carregarDados();
             
-            alert('Membro atualizado com sucesso!');
+            showSuccess('Membro atualizado com sucesso!');
         
         } catch (error) {
             console.error('Erro ao atualizar:', error);
-            alert('Erro ao atualizar membro!');
+            showError('Erro ao atualizar membro!');
         }
     };
 
@@ -116,10 +117,10 @@ function Members() {
                     status: 'arquivado'
                 });
                 await carregarDados();
-                alert('Membro arquivado com sucesso!');
+                showSuccess('Membro arquivado com sucesso!');
             } catch (error) {
                 console.error('Erro ao arquivar', error);
-                alert('Erro ao arquivar membro!');
+                showError('Erro ao arquivar membro!');
             }
         }
         setShowConfirmArchive(false);
@@ -135,10 +136,10 @@ function Members() {
             try {
                 await deleteMembro(membroParaExcluir.id);
                 setMembros(membros.filter(m => m.id !== membroParaExcluir.id));
-                alert('Membro excluido com sucesso');
+                showSuccess('Membro excluído com sucesso!');
             } catch (error) {
                 console.error('Erro ao excluir:', error);
-                alert('Erro ao excluir membro!')
+                showError('Erro ao excluir membro!');
             }
         }
         setShowConfirmDelete(false);
@@ -153,7 +154,15 @@ function Members() {
     );
 
     if (loading) {
-        return <LoadingState message="Carregando membros..." />;
+        return (
+            <MainContent>
+                <TitlePage>Membros</TitlePage>
+                <Container>
+                    <SkeletonLoader height="50px" />
+                    <SkeletonLoader rows={8} height="60px" gap="8px" />
+                </Container>
+            </MainContent>
+        );
     }
 
     return(

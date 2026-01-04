@@ -3,6 +3,8 @@ import { createRoot } from "react-dom/client";
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import {
     createBrowserRouter,
@@ -46,6 +48,18 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <AuthProvider>
                 <DataProvider>
                     <RouterProvider router={router} />
+                    <ToastContainer
+                        position="top-right"
+                        autoClose={3000}
+                        hideProgressBar={false}
+                        newestOnTop
+                        closeOnClick
+                        rtl={false}
+                        pauseOnFocusLoss
+                        draggable
+                        pauseOnHover
+                        theme="dark"
+                    />
                 </DataProvider>
             </AuthProvider>
         </ThemeProvider>
