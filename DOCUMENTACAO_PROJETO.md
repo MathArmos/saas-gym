@@ -14,9 +14,10 @@
 3. [Estrutura do Projeto](#estrutura-do-projeto)
 4. [Módulos Implementados](#módulos-implementados)
 5. [Sistema de Design](#sistema-de-design)
-6. [Estado Global](#estado-global)
-7. [Autenticação](#autenticação)
-8. [Próximos Passos](#próximos-passos)
+6. [Melhorias de UX](#melhorias-de-ux)
+7. [Estado Global](#estado-global)
+8. [Autenticação](#autenticação)
+9. [Próximos Passos](#próximos-passos)
 
 ---
 
@@ -48,6 +49,7 @@ Sistema de gerenciamento completo para academias com foco em:
 - Vite 7.2.2 (build tool)
 - React Router DOM 7.9.6
 - Recharts 2.15.0 (gráficos)
+- React Toastify 10.0.6 (toast notifications)
 
 ### Estilização
 - Styled Components 6.1.19
@@ -73,6 +75,12 @@ npm run dev:full     # Ambos simultaneamente
 src/
 ├── Assets/              # Fontes, ícones, imagens
 ├── Components/          # Componentes reutilizáveis
+│   ├── Common/         # Componentes comuns
+│   │   ├── SearchBar           # Barra de busca reutilizável
+│   │   ├── TableActionButtons  # Botões de ação para tabelas
+│   │   ├── EmptyState          # Estado vazio
+│   │   ├── LoadingState        # Estado de carregamento
+│   │   └── SkeletonLoader      # ✅ Loading skeletons animados
 │   ├── Layout/         # Layout principal
 │   ├── Sidebar/        # Menu lateral
 │   ├── Modals/         # Modais reutilizáveis
@@ -90,7 +98,10 @@ src/
 │   ├── Trainers/      # ✅ Gestão de treinadores
 │   └── Login/         # ✅ Tela de login
 ├── utils/              # Funções utilitárias
-│   └── validations.ts # ✅ Validações básicas
+│   ├── validations.ts # ✅ Validações básicas
+│   ├── formatters.ts  # ✅ Formatação de valores e datas
+│   ├── dataHelpers.ts # ✅ Helpers para buscar dados relacionados
+│   └── toast.ts       # ✅ Helper para toast notifications
 ├── axios.ts            # Configuração API
 ├── uikit.ts            # Design System (45+ componentes)
 └── index.tsx           # Entry point
@@ -294,6 +305,7 @@ O arquivo `uikit.ts` centraliza **45+ componentes reutilizáveis**:
 - `Badge` (5 variantes: success, warning, error, info, neutral)
 - `Timeline` (para históricos visuais)
 - `UserCard` (exibição de usuário logado)
+- `SkeletonLoader` (loading skeletons animados) ✅
 
 **Validação de Formulários:**
 - `FormField`, `FormLabel`, `FormInput`, `FormSelect`
@@ -302,6 +314,78 @@ O arquivo `uikit.ts` centraliza **45+ componentes reutilizáveis**:
 **Temas:**
 - `darkTheme` (padrão)
 - `lightTheme`
+
+---
+
+## 🎨 MELHORIAS DE UX
+
+### Toast Notifications ✅
+
+**Biblioteca:** React Toastify 10.0.6
+
+**Implementação:**
+- Helper centralizado em `utils/toast.ts`
+- Funções: `showSuccess()`, `showError()`, `showWarning()`, `showInfo()`
+- Configuração global no `index.tsx`
+- Tema dark integrado
+- Auto-dismiss em 3 segundos
+- Posição: top-right
+
+**Onde está sendo usado:**
+- ✅ Members: criar, editar, arquivar, excluir
+- ✅ Trainers: criar, editar, arquivar, excluir
+- ✅ Plans: criar, editar, excluir (com validação)
+- ✅ Payments: marcar como pago, cancelar, reenviar
+
+**Exemplo de uso:**
+```typescript
+import { showSuccess, showError } from '../../utils/toast';
+
+// Sucesso
+showSuccess('Membro cadastrado com sucesso!');
+
+// Erro
+showError('Erro ao cadastrar membro!');
+
+// Aviso
+showWarning('Não é possível excluir este plano.');
+```
+
+### Loading Skeletons ✅
+
+**Componente:** `SkeletonLoader` (Components/Common)
+
+**Características:**
+- Animação shimmer suave
+- Configurável (width, height, rows, gap, borderRadius)
+- Integrado com tema (darkTheme/lightTheme)
+- Substitui loading genérico
+
+**Onde está sendo usado:**
+- ✅ Members: skeleton de tabela (8 linhas)
+- ✅ Trainers: skeleton de tabela (8 linhas)
+- ✅ Plans: skeleton de cards (3 cards)
+- ✅ Payments: skeleton de tabela com filtros
+
+**Exemplo de uso:**
+```typescript
+import { SkeletonLoader } from '../../Components/Common';
+
+// Skeleton simples
+<SkeletonLoader height="50px" />
+
+// Múltiplas linhas
+<SkeletonLoader rows={8} height="60px" gap="8px" />
+
+// Cards
+<SkeletonLoader rows={3} height="200px" gap="16px" />
+```
+
+**Benefícios:**
+- ✅ Feedback visual imediato
+- ✅ Menos intrusivo que alerts
+- ✅ Experiência profissional
+- ✅ Reduz percepção de tempo de carregamento
 
 ---
 
@@ -381,18 +465,20 @@ Senha: 123456
 - [x] Validações básicas no frontend
 - [x] Dashboard com gráficos (Recharts)
 - [x] Edição e exclusão de planos
+- [x] Refatoração de código (componentes reutilizáveis)
+- [x] Toast notifications (react-toastify)
+- [x] Loading skeletons
 
 ### 🔴 Prioridade ALTA
 
 **5. Melhorias de UX**
-- [ ] Toast notifications (react-toastify)
-- [ ] Loading skeletons
+- [x] Toast notifications (react-toastify) ✅
+- [x] Loading skeletons ✅
 - [ ] Tratamento de erros melhorado
 
 ### 🟡 Prioridade MÉDIA
 
 **7. Completar Módulos**
-- [ ] Treinadores (CRUD)
 - [ ] Agendamentos (calendário)
 - [ ] Relatórios (exportação PDF/Excel)
 
