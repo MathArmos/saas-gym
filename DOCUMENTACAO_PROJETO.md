@@ -468,13 +468,15 @@ Senha: 123456
 - [x] Refatoração de código (componentes reutilizáveis)
 - [x] Toast notifications (react-toastify)
 - [x] Loading skeletons
+- [x] Lazy loading de páginas
+- [x] Paginação nas tabelas
 
 ### 🔴 Prioridade ALTA
 
 **5. Melhorias de UX**
 - [x] Toast notifications (react-toastify) ✅
 - [x] Loading skeletons ✅
-- [ ] Tratamento de erros melhorado
+- [ ] Tratamento de erros melhorado (aguardando backend)
 
 ### 🟡 Prioridade MÉDIA
 
@@ -483,8 +485,8 @@ Senha: 123456
 - [ ] Relatórios (exportação PDF/Excel)
 
 **8. Performance**
-- [ ] Lazy loading de páginas
-- [ ] Paginação nas tabelas
+- [x] Lazy loading de páginas ✅
+- [x] Paginação nas tabelas ✅
 - [ ] Otimizar bundle size
 
 ### 🟢 Prioridade BAIXA
