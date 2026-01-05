@@ -1,24 +1,36 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { createRoot } from "react-dom/client";
 import { ThemeProvider } from './contexts/ThemeContext';
 import { AuthProvider } from './contexts/AuthContext';
 import { DataProvider } from './contexts/DataContext';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { SkeletonLoader } from './Components/Common';
+import { MainContent, TitlePage, Container } from './uikit';
 
 import {
     createBrowserRouter,
     RouterProvider
 } from 'react-router-dom';
 
-import Login from "./Pages/Login";
-import Plan from "./Pages/Plan";
 import Layout from "./Components/Layout";
-import Members from "./Pages/Members";
-import Payments from "./Pages/Payments";
-import Trainers from "./Pages/Trainers";
 import ProtectedRoute from './Components/ProtectedRoute';
-import Home from "./Pages/Home";
+
+const Login = lazy(() => import("./Pages/Login"));
+const Plan = lazy(() => import("./Pages/Plan"));
+const Members = lazy(() => import("./Pages/Members"));
+const Payments = lazy(() => import("./Pages/Payments"));
+const Trainers = lazy(() => import("./Pages/Trainers"));
+const Home = lazy(() => import("./Pages/Home"));
+
+const LoadingFallback = () => (
+    <MainContent>
+        <TitlePage>Carregando...</TitlePage>
+        <Container>
+            <SkeletonLoader rows={8} height="60px" gap="8px" />
+        </Container>
+    </MainContent>
+);
 
 const router = createBrowserRouter([
     {
@@ -28,18 +40,18 @@ const router = createBrowserRouter([
             </ProtectedRoute>
         ),
         children: [
-            { path: "/", element: <Home /> },
-            { path: "/planos", element: <Plan /> },
-            { path: "/membros", element: <Members/> },
-            { path: "/treinadores", element: <Trainers /> },
+            { path: "/", element: <Suspense fallback={<LoadingFallback />}><Home /></Suspense> },
+            { path: "/planos", element: <Suspense fallback={<LoadingFallback />}><Plan /></Suspense> },
+            { path: "/membros", element: <Suspense fallback={<LoadingFallback />}><Members/></Suspense> },
+            { path: "/treinadores", element: <Suspense fallback={<LoadingFallback />}><Trainers /></Suspense> },
             { path: "/agendamentos", element: <h1>Agendamentos</h1> },
-            { path: "/pagamentos", element: <Payments/> },
+            { path: "/pagamentos", element: <Suspense fallback={<LoadingFallback />}><Payments/></Suspense> },
             { path: "/relatorios", element: <h1>Relatórios</h1> },
             { path: "/configuracoes", element: <h1>Configurações</h1> },
             { path: "/perfil", element: <h1>Perfil</h1> },
         ]
     },
-    { path: "/login", element: <Login /> }
+    { path: "/login", element: <Suspense fallback={<LoadingFallback />}><Login /></Suspense> }
 ]);
 
 createRoot(document.getElementById('root') as HTMLElement).render(

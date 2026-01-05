@@ -15,7 +15,7 @@ import {
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
-import { SearchBar, TableActionButtons, SkeletonLoader } from "../../Components/Common";
+import { SearchBar, TableActionButtons, SkeletonLoader, Pagination } from "../../Components/Common";
 import { getNomePlano } from "../../utils/dataHelpers";
 import { showSuccess, showError } from "../../utils/toast";
 
@@ -39,17 +39,18 @@ interface Member {
 }
 
 function Members() {
-    const { planos } = useData(); // ✅ Usa cache global
+    const { planos } = useData();
 
     const [membros, setMembros] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     const [showConfirmDelete, setShowConfirmDelete] = useState(false);
     const [membroParaExcluir, setMembroParaExcluir] = useState<any>(null);
     const [showConfirmArchive, setShowConfirmArchive] = useState(false);
     const [membroParaArquivar, setMembroParaArquivar] = useState<any>(null);
     
-    // Estados para modais
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [membroEditando, setMembroEditando] = useState<Member | null>(null);
@@ -153,6 +154,11 @@ function Members() {
         membro.status.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const totalPages = Math.ceil(membrosFiltrados.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const membrosPaginados = membrosFiltrados.slice(startIndex, endIndex);
+
     if (loading) {
         return (
             <MainContent>
@@ -188,7 +194,7 @@ function Members() {
                         {searchTerm ? 'Nenhum resultado encontrado.' : 'Nenhum membro cadastrado ainda.'}
                     </div>
                 ) : (
-                    membrosFiltrados.map((membro: any) => (
+                    membrosPaginados.map((membro: any) => (
                         <TableRow key={membro.id}>
                             <DataItem>{membro.name}</DataItem>
                             <DataItem>{getNomePlanoLocal(membro.idPlan)}</DataItem>
@@ -202,6 +208,12 @@ function Members() {
                         </TableRow>
                     ))
                 )}
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                />
             </Container>
 
             <ButtonContainer>

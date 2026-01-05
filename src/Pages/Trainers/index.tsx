@@ -22,7 +22,7 @@ import {
     ErrorMessage
 } from "../../uikit";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
-import { SearchBar, TableActionButtons, SkeletonLoader } from "../../Components/Common";
+import { SearchBar, TableActionButtons, SkeletonLoader, Pagination } from "../../Components/Common";
 import { validarCPF, validarEmail, validarTelefone, validarCREF, validarCampoObrigatorio, formatarCPF, formatarTelefone, formatarCREF } from "../../utils/validations";
 import { showSuccess, showError } from "../../utils/toast";
 
@@ -42,6 +42,8 @@ function Trainers() {
     const [treinadores, setTreinadores] = useState<Treinador[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
     const [treinadorEditando, setTreinadorEditando] = useState<Treinador | null>(null);
@@ -242,6 +244,11 @@ function Trainers() {
         treinador.status.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
+    const totalPages = Math.ceil(treinadoresFiltrados.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const treinadoresPaginados = treinadoresFiltrados.slice(startIndex, endIndex);
+
     if (loading) {
         return (
             <MainContent>
@@ -278,7 +285,7 @@ function Trainers() {
                         {searchTerm ? 'Nenhum resultado encontrado.' : 'Nenhum treinador cadastrado ainda.'}
                     </div>
                 ) : (
-                    treinadoresFiltrados.map((treinador) => (
+                    treinadoresPaginados.map((treinador) => (
                         <TableRow key={treinador.id}>
                             <DataItem>{treinador.nome}</DataItem>
                             <DataItem>{treinador.especialidade}</DataItem>
@@ -293,6 +300,12 @@ function Trainers() {
                         </TableRow>
                     ))
                 )}
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                />
             </Container>
 
             <ButtonContainer>

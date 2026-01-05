@@ -33,7 +33,7 @@ import { DetalhesModal } from "./DetalhesModal";
 import { HistoricoModal } from "./HistoricoModal";
 import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
 import { showSuccess, showError } from "../../utils/toast";
-import { SkeletonLoader } from "../../Components/Common";
+import { SkeletonLoader, Pagination } from "../../Components/Common";
 
 interface Pagamento {
     id: string;
@@ -52,13 +52,15 @@ interface Pagamento {
 }
 
 function Payments() {
-    const { planos, membros } = useData(); // ✅ Usa cache global
+    const { planos, membros } = useData();
     
     const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [filtroStatus, setFiltroStatus] = useState('todos');
     const [filtroPlano, setFiltroPlano] = useState('todos');
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 10;
     
     const [openDropdownId, setOpenDropdownId] = useState<string | null>(null);
     const dropdownRef = useRef<HTMLDivElement>(null);
@@ -252,6 +254,11 @@ function Payments() {
         return matchSearch && matchStatus && matchPlano;
     });
 
+    const totalPages = Math.ceil(pagamentosFiltrados.length / itemsPerPage);
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const endIndex = startIndex + itemsPerPage;
+    const pagamentosPaginados = pagamentosFiltrados.slice(startIndex, endIndex);
+
     if (loading) {
         return (
             <MainContent>
@@ -315,7 +322,7 @@ function Payments() {
                             : 'Nenhum pagamento cadastrado ainda.'}
                     </div>
                 ) : (
-                    pagamentosFiltrados.map((pagamento) => (
+                    pagamentosPaginados.map((pagamento) => (
                         <TableRow key={pagamento.id} columns="2fr 1.5fr 1fr 1.5fr 1fr auto">
                             <DataItem>{getNomeMembro(pagamento.idMembro)}</DataItem>
                             <DataItem>{getNomePlano(pagamento.idPlano)}</DataItem>
@@ -374,6 +381,12 @@ function Payments() {
                         </TableRow>
                     ))
                 )}
+
+                <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={setCurrentPage}
+                />
             </Container>
 
             <DetalhesModal
