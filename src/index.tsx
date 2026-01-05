@@ -22,6 +22,7 @@ const Members = lazy(() => import("./Pages/Members"));
 const Payments = lazy(() => import("./Pages/Payments"));
 const Trainers = lazy(() => import("./Pages/Trainers"));
 const Home = lazy(() => import("./Pages/Home"));
+const Reports = lazy(() => import("./Pages/Reports"));
 
 const LoadingFallback = () => (
     <MainContent>
@@ -46,7 +47,7 @@ const router = createBrowserRouter([
             { path: "/treinadores", element: <Suspense fallback={<LoadingFallback />}><Trainers /></Suspense> },
             { path: "/agendamentos", element: <h1>Agendamentos</h1> },
             { path: "/pagamentos", element: <Suspense fallback={<LoadingFallback />}><Payments/></Suspense> },
-            { path: "/relatorios", element: <h1>Relatórios</h1> },
+            { path: "/relatorios", element: <Suspense fallback={<LoadingFallback />}><Reports /></Suspense> },
             { path: "/configuracoes", element: <h1>Configurações</h1> },
             { path: "/perfil", element: <h1>Perfil</h1> },
         ]
