@@ -21,13 +21,13 @@ const SkeletonBox = styled.div<{ width: string; height: string; borderRadius: st
   width: ${props => props.width};
   height: ${props => props.height};
   border-radius: ${props => props.borderRadius};
-  background: ${props => props.theme.cardBackground};
+  background: ${props => props.theme.cardBg};
   background-image: linear-gradient(
     to right,
-    ${props => props.theme.cardBackground} 0%,
-    ${props => props.theme.hoverBackground} 20%,
-    ${props => props.theme.cardBackground} 40%,
-    ${props => props.theme.cardBackground} 100%
+    ${props => props.theme.cardBg} 0%,
+    ${props => props.theme.moduleBg} 20%,
+    ${props => props.theme.cardBg} 40%,
+    ${props => props.theme.cardBg} 100%
   );
   background-repeat: no-repeat;
   background-size: 800px 100%;
