@@ -1,7 +1,7 @@
-import { toast, ToastOptions } from 'react-toastify';
+import { toast } from 'react-toastify';
 
-const defaultOptions: ToastOptions = {
-  position: 'top-right',
+const defaultOptions = {
+  position: 'top-right' as const,
   autoClose: 3000,
   hideProgressBar: false,
   closeOnClick: true,
