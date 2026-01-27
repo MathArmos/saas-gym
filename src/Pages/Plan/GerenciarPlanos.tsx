@@ -15,6 +15,7 @@ import {
   ErrorMessage
 } from '../../uikit';
 import { validarCampoObrigatorio, validarValorPositivo } from '../../utils/validations';
+import type { ValidationError } from '../../utils/validations';
 
 import '@fontsource/poppins/500.css';
 import '@fontsource/poppins/300.css';

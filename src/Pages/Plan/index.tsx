@@ -209,7 +209,7 @@ const Plan: React.FC = () => {
           justifyContent: 'center',
           minHeight: '60vh'
         }}>
-          <EmptyStateIcon>🏋️♂️</EmptyStateIcon>
+          <EmptyStateIcon>🏋️</EmptyStateIcon>
           <EmptyStateTitle>Vamos começar a configurar seus planos?</EmptyStateTitle>
           <EmptyStateDescription>
             Crie planos personalizados para sua academia e comece a gerenciar suas assinaturas de forma simples e eficiente.

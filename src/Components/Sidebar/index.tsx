@@ -1,22 +1,24 @@
 import { Link, useLocation } from "react-router-dom";
 import { useTheme } from "../../contexts/ThemeContext";
 import { StyledButton } from "../Button/style";
-import { 
-    SideBarContainer, 
+import {
+    SideBarContainer,
     Logo,
-    Nav, 
-    ThemeToggleContainer 
+    Nav,
+    ThemeToggleContainer
 } from "./style";
 
 import { useAuth } from "../../contexts/AuthContext";
-import { 
-    UserCard, 
-    UserCardHeader, 
-    UserAvatar, 
-    UserInfo, 
-    UserName, 
-    UserEmail 
+import {
+    UserCard,
+    UserCardHeader,
+    UserAvatar,
+    UserInfo,
+    UserName,
+    UserEmail
 } from "../../uikit";
+
+import TenantSelector from "../TenantSelector";
 
 import { 
     MdDashboard,
@@ -79,6 +81,13 @@ function Sidebar() {
                         </UserInfo>
                     </UserCardHeader>
                 </UserCard>
+            )}
+
+            {/* Tenant Selector (apenas para SaasAdmin) */}
+            {isAuthenticated && (
+                <div style={{ padding: '0 16px', marginBottom: '16px' }}>
+                    <TenantSelector />
+                </div>
             )}
 
             {/* Menu Items */}

@@ -1,7 +1,19 @@
-import React, { createContext, useState, useContext, useEffect, ReactNode } from 'react';
-import { getPlanos, getMembros, getPagamentos, getTreinadores, createPlano, updatePlano as apiUpdatePlano, deletePlano as apiDeletePlano } from '../axios';
+import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
+import type { Plan as BackendPlan, CreatePlanData, Modality } from '../axios';
+import {
+  getPlanos as apiGetPlanos,
+  createPlano as apiCreatePlano,
+  updatePlano as apiUpdatePlano,
+  archivePlano as apiArchivePlano,
+  getModalities,
+  getMembros,
+  getPagamentos,
+  getTreinadores
+} from '../axios';
 import { useAuth } from '../hooks/useAuth';
+import { useTenant } from '../hooks/useTenant';
 
+// Interface do frontend (mantém compatibilidade com componentes existentes)
 interface Plano {
   id: string;
   nome: string;
@@ -10,8 +22,29 @@ interface Plano {
   intervalo: string;
   diasTeste: string;
   ativo: string;
-  categoria: string;
+  categoria: string; // Será mapeado para modalityId
+  modalityId?: string; // ID real da modalidade no backend
 }
+
+// Mapeamento de intervalo frontend -> backend
+const intervalMapToBackend: Record<string, 'MONTHLY' | 'QUARTERLY' | 'SEMIANNUALLY' | 'YEARLY'> = {
+  'Mensal': 'MONTHLY',
+  'Trimestral': 'QUARTERLY',
+  'Semestral': 'SEMIANNUALLY',
+  'Anual': 'YEARLY',
+  'MONTHLY': 'MONTHLY',
+  'QUARTERLY': 'QUARTERLY',
+  'SEMIANNUALLY': 'SEMIANNUALLY',
+  'YEARLY': 'YEARLY'
+};
+
+// Mapeamento de intervalo backend -> frontend
+const intervalMapToFrontend: Record<string, string> = {
+  'MONTHLY': 'Mensal',
+  'QUARTERLY': 'Trimestral',
+  'SEMIANNUALLY': 'Semestral',
+  'YEARLY': 'Anual'
+};
 
 interface Membro {
   id: string;
@@ -60,11 +93,13 @@ interface DataContextType {
   membros: Membro[];
   pagamentos: Pagamento[];
   treinadores: Treinador[];
+  modalities: Modality[];
   loading: boolean;
   refreshPlanos: () => Promise<void>;
   refreshMembros: () => Promise<void>;
   refreshPagamentos: () => Promise<void>;
   refreshTreinadores: () => Promise<void>;
+  refreshModalities: () => Promise<void>;
   addPlano: (plano: Plano) => Promise<void>;
   updatePlano: (id: string, plano: Plano) => Promise<void>;
   deletePlano: (id: string) => Promise<void>;
@@ -72,33 +107,103 @@ interface DataContextType {
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
+// Função para mapear plano do backend para frontend
+const mapBackendToFrontend = (backendPlan: BackendPlan, modalities: Modality[]): Plano => {
+  const modality = modalities.find(m => m.id === backendPlan.modalityId);
+  return {
+    id: backendPlan.id,
+    nome: backendPlan.name,
+    descricao: backendPlan.description || '',
+    valorCentavos: String(backendPlan.priceCents),
+    intervalo: intervalMapToFrontend[backendPlan.interval] || backendPlan.interval,
+    diasTeste: String(backendPlan.trialDays),
+    ativo: String(backendPlan.isActive),
+    categoria: modality?.name || '',
+    modalityId: backendPlan.modalityId
+  };
+};
+
+// Função para mapear plano do frontend para backend
+const mapFrontendToBackend = (frontendPlan: Plano, modalities: Modality[]): CreatePlanData => {
+  // Busca modalityId pelo nome da categoria ou usa o modalityId direto
+  let modalityId = frontendPlan.modalityId;
+  if (!modalityId) {
+    const modality = modalities.find(m => m.name.toLowerCase() === frontendPlan.categoria.toLowerCase());
+    modalityId = modality?.id || '';
+  }
+
+  return {
+    name: frontendPlan.nome,
+    description: frontendPlan.descricao || undefined,
+    priceCents: parseInt(frontendPlan.valorCentavos) || 0,
+    interval: intervalMapToBackend[frontendPlan.intervalo] || 'MONTHLY',
+    trialDays: parseInt(frontendPlan.diasTeste) || 0,
+    modalityId
+  };
+};
+
 export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [planos, setPlanos] = useState<Plano[]>([]);
   const [membros, setMembros] = useState<Membro[]>([]);
   const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
   const [treinadores, setTreinadores] = useState<Treinador[]>([]);
+  const [modalities, setModalities] = useState<Modality[]>([]);
   const [loading, setLoading] = useState(true);
   const { isAuthenticated } = useAuth();
+  const { currentTenant, hasTenantSelected } = useTenant();
 
-  // Carrega dados apenas se autenticado
+  // Carrega dados apenas se autenticado E tenant selecionado
   useEffect(() => {
-    if (isAuthenticated) {
+    if (isAuthenticated && hasTenantSelected) {
       loadInitialData();
+    } else if (isAuthenticated && !hasTenantSelected) {
+      // Autenticado mas sem tenant: limpa dados e para loading
+      clearData();
+      setLoading(false);
     } else {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, hasTenantSelected, currentTenant?.id]);
+
+  // Limpa dados quando não há tenant selecionado
+  const clearData = useCallback(() => {
+    setPlanos([]);
+    setMembros([]);
+    setPagamentos([]);
+    setTreinadores([]);
+    setModalities([]);
+  }, []);
 
   const loadInitialData = async () => {
     try {
       setLoading(true);
-      const [planosData, membrosData, pagamentosData, treinadoresData] = await Promise.all([
-        getPlanos(),
+
+      // Carrega modalidades primeiro (necessário para mapear planos)
+      let modalitiesData: Modality[] = [];
+      try {
+        modalitiesData = await getModalities();
+        setModalities(modalitiesData);
+      } catch (err) {
+        console.warn('⚠️ Erro ao carregar modalidades:', err);
+      }
+
+      // Carrega planos
+      let planosData: BackendPlan[] = [];
+      try {
+        planosData = await apiGetPlanos();
+        const mappedPlanos = planosData.map(p => mapBackendToFrontend(p, modalitiesData));
+        setPlanos(mappedPlanos);
+      } catch (err) {
+        console.warn('⚠️ Erro ao carregar planos:', err);
+      }
+
+      // Carrega outros dados em paralelo (estes são placeholders por enquanto)
+      const [membrosData, pagamentosData, treinadoresData] = await Promise.all([
         getMembros(),
         getPagamentos(),
         getTreinadores()
       ]);
-      setPlanos(planosData);
+
       setMembros(membrosData);
       setPagamentos(pagamentosData);
       setTreinadores(treinadoresData);
@@ -113,11 +218,28 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   // Recarrega planos do servidor
   const refreshPlanos = async () => {
     try {
-      const data = await getPlanos();
-      setPlanos(data);
+      const [planosData, modalitiesData] = await Promise.all([
+        apiGetPlanos(),
+        getModalities()
+      ]);
+      setModalities(modalitiesData);
+      const mappedPlanos = planosData.map(p => mapBackendToFrontend(p, modalitiesData));
+      setPlanos(mappedPlanos);
       console.log('🔄 Planos atualizados');
     } catch (error) {
       console.error('❌ Erro ao atualizar planos:', error);
+      throw error;
+    }
+  };
+
+  // Recarrega modalidades do servidor
+  const refreshModalities = async () => {
+    try {
+      const data = await getModalities();
+      setModalities(data);
+      console.log('🔄 Modalidades atualizadas');
+    } catch (error) {
+      console.error('❌ Erro ao atualizar modalidades:', error);
       throw error;
     }
   };
@@ -163,10 +285,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       // 1. Atualiza cache local (rápido)
       setPlanos(prev => [...prev, plano]);
-      
-      // 2. Salva no servidor
-      await createPlano(plano);
-      
+
+      // 2. Mapeia para formato do backend e salva
+      const backendData = mapFrontendToBackend(plano, modalities);
+      await apiCreatePlano(backendData);
+
       // 3. Recarrega do servidor (garante sincronização)
       await refreshPlanos();
     } catch (error) {
@@ -182,10 +305,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     try {
       // 1. Atualiza cache local (rápido)
       setPlanos(prev => prev.map(p => p.id === id ? plano : p));
-      
-      // 2. Salva no servidor
-      await apiUpdatePlano(id, plano);
-      
+
+      // 2. Mapeia para formato do backend e salva
+      const backendData = mapFrontendToBackend(plano, modalities);
+      await apiUpdatePlano(id, backendData);
+
       // 3. Recarrega do servidor (garante sincronização)
       await refreshPlanos();
     } catch (error) {
@@ -196,19 +320,19 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     }
   };
 
-  // Deleta plano (cache híbrido)
+  // Deleta (arquiva) plano (cache híbrido)
   const deletePlano = async (id: string) => {
     try {
       // 1. Atualiza cache local (rápido)
       setPlanos(prev => prev.filter(p => p.id !== id));
-      
-      // 2. Deleta no servidor
-      await apiDeletePlano(id);
-      
+
+      // 2. Arquiva no servidor (soft delete)
+      await apiArchivePlano(id);
+
       // 3. Recarrega do servidor (garante sincronização)
       await refreshPlanos();
     } catch (error) {
-      console.error('❌ Erro ao deletar plano:', error);
+      console.error('❌ Erro ao arquivar plano:', error);
       // Reverte cache local em caso de erro
       await refreshPlanos();
       throw error;
@@ -222,11 +346,13 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         membros,
         pagamentos,
         treinadores,
+        modalities,
         loading,
         refreshPlanos,
         refreshMembros,
         refreshPagamentos,
         refreshTreinadores,
+        refreshModalities,
         addPlano,
         updatePlano,
         deletePlano

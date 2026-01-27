@@ -37,12 +37,13 @@ function Login() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
+
     try {
       await login(email, password);
       navigate('/membros');
-    } catch (error) {
-      alert('Erro ao fazer login! Use: admin@academia.example / 123456');
+    } catch (error: any) {
+      const message = error.response?.data?.error || 'Erro ao fazer login. Verifique suas credenciais.';
+      alert(message);
     } finally {
       setLoading(false);
     }
@@ -112,9 +113,10 @@ function Login() {
             </LoginButton>
           </LoginForm>
 
+          {/* TODO: Remover em produção */}
           <TestCredentials>
-            <TestTitle>🧪 CREDENCIAIS DE TESTE</TestTitle>
-            <TestInfo>admin@academia.example / 123456</TestInfo>
+            <TestTitle>CREDENCIAIS DE TESTE</TestTitle>
+            <TestInfo>Crie um SaasAdmin no banco</TestInfo>
           </TestCredentials>
         </LoginCard>
       </LoginWrapper>

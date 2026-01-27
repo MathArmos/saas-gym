@@ -1,82 +1,79 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import type { ReactNode } from 'react';
-// TODO: Implementar quando tiver backend real
-// Interface do usuário autenticado
+import { loginApi, getMeApi } from '../axios';
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'user';
+  role: string;
+  userType: string;
 }
 
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
+  isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => void;
-  // TODO: Adicionar refresh token, updateUser, etc
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // Verificar se já tem usuário logado ao carregar
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const savedUser = localStorage.getItem('user');
-    
-    if (token && savedUser) {
-      setUser(JSON.parse(savedUser));
-      console.log('✅ Usuário restaurado do localStorage');
-    }
+    const checkAuth = async () => {
+      const token = localStorage.getItem('token');
+      const savedUser = localStorage.getItem('user');
+
+      if (token && savedUser) {
+        try {
+          // Valida o token com o backend
+          const response = await getMeApi();
+          setUser(response.user);
+        } catch {
+          // Token inválido, limpa storage
+          localStorage.removeItem('token');
+          localStorage.removeItem('user');
+        }
+      }
+      setIsLoading(false);
+    };
+
+    checkAuth();
   }, []);
 
-  // 🧪 MOCK: Login simulado
   const login = async (email: string, password: string) => {
-    console.log('🧪 Mock Login:', { email, password });
-    
-    // Simula delay de API
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Simula validação
-    if (email === 'admin@academia.example' && password === '123456') {
-      const mockUser: User = {
-        id: '1',
-        name: 'Admin Exemplo',
-        email: 'admin@academia.example',
-        role: 'admin'
-      };
-      
-      const mockToken = 'mock-jwt-token-' + Date.now();
-      localStorage.setItem('token', mockToken);
-      localStorage.setItem('user', JSON.stringify(mockUser));
-      setUser(mockUser);
-      
-      console.log('✅ Login bem-sucedido!');
-    } else {
-      console.error('❌ Credenciais inválidas');
-      throw new Error('Credenciais inválidas');
-    }
+    const response = await loginApi({
+      email,
+      password,
+      userType: 'saas_admin'
+    });
+
+    localStorage.setItem('token', response.accessToken);
+    localStorage.setItem('user', JSON.stringify(response.user));
+    setUser(response.user);
   };
 
-  // 🧪 MOCK: Logout
   const logout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setUser(null);
-    console.log('👋 Logout realizado');
   };
 
   
   return (
-    <AuthContext.Provider 
-      value={{ 
-        user, 
-        isAuthenticated: !!user, 
-        login, 
-        logout 
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: !!user,
+        isLoading,
+        login,
+        logout
       }}
     >
       {children}
