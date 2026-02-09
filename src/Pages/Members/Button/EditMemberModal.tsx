@@ -29,17 +29,25 @@ interface Member {
   paymentMethod: string;
 }
 
+interface Plano {
+  id: string;
+  nome: string;
+  valorCentavos: string;
+  intervalo: string;
+  ativo?: string;
+}
+
 interface EditMemberModalProps {
   isOpen: boolean;
   member: Member | null;
   onClose: () => void;
   onSave: (member: Member) => void;
+  planos: Plano[];
 }
 
-const EditMemberModal: React.FC<EditMemberModalProps> = ({ isOpen, member, onClose, onSave }) => {
+const EditMemberModal: React.FC<EditMemberModalProps> = ({ isOpen, member, onClose, onSave, planos }) => {
   const handleSubmit = (memberData: Member) => {
     onSave(memberData);
-    onClose();
   };
 
   if (!isOpen || !member) return null;
@@ -56,12 +64,13 @@ const EditMemberModal: React.FC<EditMemberModalProps> = ({ isOpen, member, onClo
         </PopupHeader>
 
         <PopupBody>
-          <MemberForm 
+          <MemberForm
             initialData={member}
             onSubmit={handleSubmit}
             onCancel={onClose}
             submitLabel="Salvar Alterações"
             isEdit={true}
+            planos={planos}
           />
         </PopupBody>
       </PopupContainer>

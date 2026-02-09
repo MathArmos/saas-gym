@@ -28,16 +28,24 @@ interface Member {
   paymentMethod: string;
 }
 
+interface Plano {
+  id: string;
+  nome: string;
+  valorCentavos: string;
+  intervalo: string;
+  ativo?: string;
+}
+
 interface CreateMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSave: (member: Member) => void;
+  planos: Plano[];
 }
 
-const CreateMemberModal: React.FC<CreateMemberModalProps> = ({ isOpen, onClose, onSave }) => {
+const CreateMemberModal: React.FC<CreateMemberModalProps> = ({ isOpen, onClose, onSave, planos }) => {
   const handleSubmit = (memberData: Member) => {
     onSave(memberData);
-    onClose();
   };
 
   return (
@@ -50,11 +58,12 @@ const CreateMemberModal: React.FC<CreateMemberModalProps> = ({ isOpen, onClose, 
           </PopupHeader>
 
           <PopupBody>
-            <MemberForm 
+            <MemberForm
               onSubmit={handleSubmit}
               onCancel={onClose}
               submitLabel="Cadastrar"
               isEdit={false}
+              planos={planos}
             />
           </PopupBody>
         </PopupContainer>

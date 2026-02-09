@@ -90,3 +90,56 @@ export const formatarCREF = (cref: string): string => {
     .replace(/(\d{6})([A-Z])/, '$1-$2')
     .replace(/([A-Z])(\w{2})/, '$1/$2');
 };
+
+// ========================================
+// CARTÃO DE CRÉDITO
+// ========================================
+
+export const validarCartaoCredito = (numero: string): boolean => {
+  const cleaned = numero.replace(/\D/g, '');
+  return cleaned.length >= 13 && cleaned.length <= 19;
+};
+
+export const validarCVV = (cvv: string): boolean => {
+  const cleaned = cvv.replace(/\D/g, '');
+  return cleaned.length >= 3 && cleaned.length <= 4;
+};
+
+export const formatarCartao = (valor: string): string => {
+  const cleaned = valor.replace(/\D/g, '');
+  const groups = cleaned.match(/.{1,4}/g) || [];
+  return groups.join(' ').slice(0, 19);
+};
+
+export const validarNomeCartao = (nome: string): boolean => {
+  return nome.trim().length >= 3 && /^[A-Z\s]+$/.test(nome);
+};
+
+export const validarDataExpiracao = (mes: string, ano: string): boolean => {
+  if (!mes || !ano) return false;
+
+  const mesNum = parseInt(mes);
+  const anoNum = parseInt(ano);
+  const agora = new Date();
+  const anoAtual = agora.getFullYear();
+  const mesAtual = agora.getMonth() + 1;
+
+  if (anoNum < anoAtual) return false;
+  if (anoNum === anoAtual && mesNum < mesAtual) return false;
+
+  return true;
+};
+
+// ========================================
+// CEP
+// ========================================
+
+export const validarCEP = (cep: string): boolean => {
+  const cepLimpo = cep.replace(/\D/g, '');
+  return cepLimpo.length === 8;
+};
+
+export const formatarCEP = (cep: string): string => {
+  const cepLimpo = cep.replace(/\D/g, '');
+  return cepLimpo.replace(/(\d{5})(\d)/, '$1-$2');
+};

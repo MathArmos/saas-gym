@@ -213,29 +213,343 @@ export const archivePlano = async (id: string): Promise<Plan> => {
 export const deletePlano = archivePlano;
 
 // ========================================
-// 👥 MEMBROS (TODO: Implementar no backend)
+// 👥 MEMBROS (Tenant)
 // ========================================
 
-export const getMembros = async () => {
-  // TODO: Implementar quando backend estiver pronto
-  return [];
+// Interface para dados de cartão de crédito
+export interface CreditCardData {
+  holderName: string;
+  number: string;
+  expiryMonth: string;
+  expiryYear: string;
+  ccv: string;
+}
+
+// Interface para criar membro
+export interface CreateMemberPayload {
+  tenantId: string;
+  name: string;
+  cpf: string;
+  birthDate: string;
+  phone: string;
+  email: string;
+  planId: string;
+  paymentMethod: 'PIX' | 'CREDIT_CARD' | 'BOLETO';
+  serialCatraca?: string;
+  gender?: 'MALE' | 'FEMALE' | 'OTHER';
+  address?: string;
+  addressNumber?: string;
+  postalCode?: string;
+  creditCard?: CreditCardData;
+  remoteIp?: string;
+}
+
+// Mapeamento de status backend → frontend
+const mapStatusToFrontend = (status: string): string => {
+  const map: Record<string, string> = {
+    'ACTIVE': 'ativo',
+    'PENDING': 'pendente',
+    'CANCELLED': 'inativo',
+    'EXPIRED': 'inativo',
+    'OVERDUE': 'inadimplente'
+  };
+  return map[status] || 'pendente';
 };
 
-export const createMembro = async (membro: any) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('createMembro: Backend não implementado ainda');
-  return membro;
+// Mapeamento de método de pagamento frontend → backend
+const mapPaymentMethodToBackend = (method: string): string => {
+  const map: Record<string, string> = {
+    'pix': 'PIX',
+    'cartao': 'CREDIT_CARD',
+    'credit_card': 'CREDIT_CARD',
+    'boleto': 'BOLETO'
+  };
+  return map[method?.toLowerCase()] || 'PIX';
 };
 
-export const updateMembro = async (id: string, membro: any) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('updateMembro: Backend não implementado ainda');
-  return membro;
+// Helper para obter IP do cliente (necessário para cartão de crédito)
+const getClientIp = async (): Promise<string> => {
+  try {
+    const response = await fetch('https://api.ipify.org?format=json');
+    const data = await response.json();
+    return data.ip;
+  } catch {
+    return '127.0.0.1';
+  }
 };
 
-export const deleteMembro = async (id: string) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('deleteMembro: Backend não implementado ainda');
+export const getMembros = async (): Promise<any[]> => {
+  const tenantId = getTenantId();
+  if (!tenantId) return [];
+  const response = await api.get(`/tenant/members?tenantId=${tenantId}`);
+  return response.data.map((m: any) => ({
+    id: m.id,
+    idTurnstile: m.serialCatraca || '',
+    idPlan: m.planId,
+    name: m.name,
+    cpf: m.cpf,
+    cep: m.postalCode || '',
+    street: m.address || '',
+    number: m.addressNumber || '',
+    dataBirth: m.birthDate || '',
+    gender: m.gender?.toLowerCase() || '',
+    phone: m.phone,
+    email: m.email,
+    registrationDate: m.enrollmentDate?.split('T')[0] || '',
+    status: mapStatusToFrontend(m.status),
+    paymentMethod: m.paymentMethod?.toLowerCase() || '',
+  }));
+};
+
+export const createMembro = async (membro: any, creditCard?: CreditCardData): Promise<any> => {
+  const tenantId = getTenantId();
+  const paymentMethod = mapPaymentMethodToBackend(membro.paymentMethod);
+
+  // Monta o payload apenas com campos que têm valor
+  const payload: any = {
+    tenantId,
+    name: membro.name,
+    cpf: membro.cpf.replace(/\D/g, ''),
+    birthDate: membro.dataBirth, // Converte para objeto Date
+    phone: membro.phone.replace(/\D/g, ''),
+    email: membro.email,
+    planId: membro.idPlan,
+    paymentMethod: paymentMethod,
+  };
+
+  // Adiciona campos opcionais apenas se tiverem valor válido
+  if (membro.idTurnstile && membro.idTurnstile.trim()) {
+    payload.serialCatraca = membro.idTurnstile.trim();
+  }
+  if (membro.gender && membro.gender.trim()) {
+    // Mapeia o gender para o formato esperado pelo backend
+    const genderMap: Record<string, string> = {
+      'masculino': 'MALE',
+      'feminino': 'FEMALE',
+      'outro': 'OTHER',
+      'male': 'MALE',
+      'female': 'FEMALE',
+      'other': 'OTHER'
+    };
+    const mappedGender = genderMap[membro.gender.toLowerCase()] || membro.gender.toUpperCase();
+    if (['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY'].includes(mappedGender)) {
+      payload.gender = mappedGender;
+    }
+  }
+  if (membro.street && membro.street.trim()) {
+    payload.address = membro.street.trim();
+  }
+  if (membro.number && membro.number.trim()) {
+    payload.addressNumber = membro.number.trim();
+  }
+  if (membro.cep && membro.cep.trim()) {
+    const cepLimpo = membro.cep.replace(/\D/g, '');
+    if (cepLimpo.length === 8) {
+      payload.postalCode = cepLimpo;
+    }
+  }
+
+  // Se for cartão de crédito, adiciona dados do cartão
+  if (paymentMethod === 'CREDIT_CARD' && creditCard) {
+    payload.creditCard = creditCard;
+    payload.remoteIp = await getClientIp();
+  }
+
+  // Debug: Log do payload enviado
+  console.log('📤 Payload enviado para criar membro:', JSON.stringify(payload, null, 2));
+
+  const response = await api.post('/tenant/members', payload);
+  return response.data;
+};
+
+export const updateMembro = async (id: string, membro: any): Promise<any> => {
+  const tenantId = getTenantId();
+
+  // Monta payload apenas com campos permitidos pelo UpdateMemberSchema
+  const payload: any = {};
+
+  if (membro.name) payload.name = membro.name;
+  if (membro.phone) payload.phone = membro.phone.replace(/\D/g, '');
+  if (membro.email) payload.email = membro.email;
+  if (membro.idPlan) payload.planId = membro.idPlan;
+  if (membro.idTurnstile) payload.serialCatraca = membro.idTurnstile;
+  if (membro.gender) payload.gender = membro.gender.toUpperCase();
+  if (membro.street) payload.address = membro.street;
+  if (membro.number) payload.addressNumber = membro.number;
+  if (membro.cep) payload.postalCode = membro.cep.replace(/\D/g, '');
+
+  const response = await api.put(`/tenant/members/${id}?tenantId=${tenantId}`, payload);
+  return response.data;
+};
+
+export const deleteMembro = async (id: string): Promise<void> => {
+  const tenantId = getTenantId();
+  await api.delete(`/tenant/members/${id}/cancel?tenantId=${tenantId}`);
+};
+
+// ========================================
+// 📊 DASHBOARD
+// ========================================
+
+export interface DashboardSummary {
+  totalRevenueCents: number;
+  expectedRevenueCents: number;
+  activeSubscriptions: number;
+  delinquencyRate: number;
+  period: {
+    month: number;
+    year: number;
+  };
+}
+
+export interface RevenueMonthlyData {
+  period: string;
+  revenueCents: number;
+}
+
+export interface PaymentStatusData {
+  status: string;
+  count: number;
+  percentage: number;
+  amountCents: number;
+}
+
+export interface RevenueVsGoalData {
+  period: string;
+  revenueCents: number;
+  goalCents: number;
+  achievedPercentage: number;
+}
+
+export interface DelinquencyRateData {
+  period: string;
+  rate: number;
+  overdueCount: number;
+  totalCount: number;
+}
+
+export interface MembersByPlanData {
+  planId: string;
+  planName: string;
+  count: number;
+  percentage: number;
+}
+
+export interface GrowthData {
+  period: string;
+  newMembers: number;
+  totalActive: number;
+  churnedMembers: number;
+}
+
+export interface PaymentMethodData {
+  method: string;
+  count: number;
+  percentage: number;
+  revenueCents: number;
+}
+
+export interface DashboardCharts {
+  period: {
+    start: string;
+    end: string;
+  };
+  revenueMonthly: RevenueMonthlyData[];
+  paymentStatus: PaymentStatusData[];
+  revenueVsGoal: RevenueVsGoalData[];
+  delinquencyRate: DelinquencyRateData[];
+  membersByPlan: MembersByPlanData[];
+  growth: GrowthData[];
+  paymentMethods: PaymentMethodData[];
+}
+
+export interface TenantGoal {
+  id: string;
+  tenantId: string;
+  year: number;
+  month: number;
+  revenueCents: number;
+  membersCount: number | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateGoalData {
+  year: number;
+  month: number;
+  revenueCents: number;
+  membersCount?: number;
+}
+
+export interface UpdateGoalData {
+  revenueCents?: number;
+  membersCount?: number | null;
+}
+
+// Dashboard Summary
+export const getDashboardSummary = async (year?: number, month?: number): Promise<DashboardSummary> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  let url = `/tenant/dashboard/summary?tenantId=${tenantId}`;
+  if (year) url += `&year=${year}`;
+  if (month) url += `&month=${month}`;
+
+  const response = await api.get(url);
+  return response.data;
+};
+
+// Dashboard Charts
+export const getDashboardCharts = async (startDate?: string, endDate?: string): Promise<DashboardCharts> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  let url = `/tenant/dashboard/charts?tenantId=${tenantId}`;
+  if (startDate) url += `&startDate=${startDate}`;
+  if (endDate) url += `&endDate=${endDate}`;
+
+  const response = await api.get(url);
+  return response.data;
+};
+
+// Goals CRUD
+export const getGoals = async (): Promise<TenantGoal[]> => {
+  const tenantId = getTenantId();
+  if (!tenantId) return [];
+
+  const response = await api.get(`/tenant/dashboard/goals?tenantId=${tenantId}`);
+  return response.data;
+};
+
+export const getGoalById = async (id: string): Promise<TenantGoal> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  const response = await api.get(`/tenant/dashboard/goals/${id}?tenantId=${tenantId}`);
+  return response.data;
+};
+
+export const createGoal = async (data: CreateGoalData): Promise<TenantGoal> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  const response = await api.post('/tenant/dashboard/goals', { ...data, tenantId });
+  return response.data;
+};
+
+export const updateGoal = async (id: string, data: UpdateGoalData): Promise<TenantGoal> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  const response = await api.put(`/tenant/dashboard/goals/${id}?tenantId=${tenantId}`, data);
+  return response.data;
+};
+
+export const deleteGoal = async (id: string): Promise<void> => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  await api.delete(`/tenant/dashboard/goals/${id}?tenantId=${tenantId}`);
 };
 
 // ========================================

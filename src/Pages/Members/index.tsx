@@ -1,16 +1,18 @@
 import React, { useState, useEffect } from "react";
 import { getMembros, createMembro, updateMembro, deleteMembro } from "../../axios";
+import type { CreditCardData } from "../../axios";
 import { useData } from "../../hooks/useData";
-import { 
-    Container, 
+import {
+    Container,
     HeaderItem,
-    TableHeader, 
+    TableHeader,
     TitlePage,
     DataItem,
     ButtonContainer,
     MainContent,
     Button,
-    TableRow
+    TableRow,
+    Badge
 } from "../../uikit";
 import CreateMemberModal from "./Button/CreateMemberModal";
 import EditMemberModal from "./Button/EditMemberModal";
@@ -18,6 +20,14 @@ import { ConfirmModal } from "../../Components/Modals/ConfirmModal";
 import { SearchBar, TableActionButtons, SkeletonLoader, Pagination } from "../../Components/Common";
 import { getNomePlano } from "../../utils/dataHelpers";
 import { showSuccess, showError } from "../../utils/toast";
+
+interface CreditCardInfo {
+  holderName: string;
+  number: string;
+  expiryMonth: string;
+  expiryYear: string;
+  ccv: string;
+}
 
 interface Member {
   id: string;
@@ -36,6 +46,7 @@ interface Member {
   registrationDate: string;
   status: string;
   paymentMethod: string;
+  creditCard?: CreditCardInfo;
 }
 
 function Members() {
@@ -74,14 +85,31 @@ function Members() {
 
     const handleAdicionarMembro = async (novoMembro: Member) => {
         try {
-            
-            const membroSalvo = await createMembro(novoMembro);
-            setMembros([...membros, membroSalvo]);            
+            setLoading(true);
+
+            // Se for cartão de crédito, extrai os dados do cartão
+            let creditCard: CreditCardData | undefined;
+            if (novoMembro.paymentMethod === 'cartao' && novoMembro.creditCard) {
+                creditCard = {
+                    holderName: novoMembro.creditCard.holderName,
+                    number: novoMembro.creditCard.number,
+                    expiryMonth: novoMembro.creditCard.expiryMonth,
+                    expiryYear: novoMembro.creditCard.expiryYear,
+                    ccv: novoMembro.creditCard.ccv,
+                };
+            }
+
+            await createMembro(novoMembro, creditCard);
+            await carregarDados(); // Recarrega dados do servidor
+            setIsCreateModalOpen(false);
             showSuccess('Membro cadastrado com sucesso!');
-        
-        } catch (error) {
+
+        } catch (error: any) {
             console.error('Erro ao cadastrar membro:', error);
-            showError('Erro ao cadastrar membro!');
+            const errorMessage = error.response?.data?.message || 'Erro ao cadastrar membro!';
+            showError(errorMessage);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -92,15 +120,19 @@ function Members() {
 
     const handleSalvarEdicao = async (membroAtualizado: Member) => {
         try {
-            
+            setLoading(true);
             await updateMembro(membroAtualizado.id, membroAtualizado);
             await carregarDados();
-            
+            setIsEditModalOpen(false);
+            setMembroEditando(null);
             showSuccess('Membro atualizado com sucesso!');
-        
-        } catch (error) {
+
+        } catch (error: any) {
             console.error('Erro ao atualizar:', error);
-            showError('Erro ao atualizar membro!');
+            const errorMessage = error.response?.data?.message || 'Erro ao atualizar membro!';
+            showError(errorMessage);
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -135,18 +167,47 @@ function Members() {
     const confirmarExclusao = async () => {
         if(membroParaExcluir) {
             try {
+                setLoading(true);
                 await deleteMembro(membroParaExcluir.id);
-                setMembros(membros.filter(m => m.id !== membroParaExcluir.id));
-                showSuccess('Membro excluído com sucesso!');
-            } catch (error) {
-                console.error('Erro ao excluir:', error);
-                showError('Erro ao excluir membro!');
+                await carregarDados(); // Recarrega dados do servidor
+                showSuccess('Membro cancelado com sucesso!');
+            } catch (error: any) {
+                console.error('Erro ao cancelar:', error);
+                const errorMessage = error.response?.data?.message || 'Erro ao cancelar membro!';
+                showError(errorMessage);
+            } finally {
+                setLoading(false);
             }
         }
         setShowConfirmDelete(false);
+        setMembroParaExcluir(null);
     }
 
     const getNomePlanoLocal = (idPlan: string) => getNomePlano(idPlan, planos);
+
+    // Mapeia status para variante do Badge
+    const getStatusBadgeVariant = (status: string): 'success' | 'warning' | 'error' | 'info' | 'neutral' => {
+        const statusMap: Record<string, 'success' | 'warning' | 'error' | 'info' | 'neutral'> = {
+            'ativo': 'success',
+            'pendente': 'warning',
+            'inativo': 'neutral',
+            'inadimplente': 'error',
+            'arquivado': 'neutral'
+        };
+        return statusMap[status?.toLowerCase()] || 'info';
+    };
+
+    // Traduz status para exibição
+    const formatStatus = (status: string): string => {
+        const statusMap: Record<string, string> = {
+            'ativo': 'Ativo',
+            'pendente': 'Pendente',
+            'inativo': 'Inativo',
+            'inadimplente': 'Inadimplente',
+            'arquivado': 'Arquivado'
+        };
+        return statusMap[status?.toLowerCase()] || status;
+    };
 
     const membrosFiltrados = membros.filter(membro =>
         membro.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -198,8 +259,12 @@ function Members() {
                         <TableRow key={membro.id}>
                             <DataItem>{membro.name}</DataItem>
                             <DataItem>{getNomePlanoLocal(membro.idPlan)}</DataItem>
-                            <DataItem>{membro.status}</DataItem>
-                            
+                            <DataItem>
+                                <Badge variant={getStatusBadgeVariant(membro.status)}>
+                                    {formatStatus(membro.status)}
+                                </Badge>
+                            </DataItem>
+
                             <TableActionButtons
                                 onEdit={() => handleEditar(membro)}
                                 onArchive={() => handleArquivar(membro)}
@@ -224,6 +289,7 @@ function Members() {
                 isOpen={isCreateModalOpen}
                 onClose={() => setIsCreateModalOpen(false)}
                 onSave={handleAdicionarMembro}
+                planos={planos}
             />
 
             <EditMemberModal
@@ -234,6 +300,7 @@ function Members() {
                     setMembroEditando(null);
                 }}
                 onSave={handleSalvarEdicao}
+                planos={planos}
             />
 
     <ConfirmModal
