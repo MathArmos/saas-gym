@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ThemeProvider as StyledThemeProvider } from 'styled-components';
 import { lightTheme, darkTheme } from '../uikit'; 
@@ -9,13 +9,13 @@ interface ThemeContextType {
   toggleTheme: () => void;
 }
 
-const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
+export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [theme, setTheme] = useState<Theme>(darkTheme); 
+  const [theme, setTheme] = useState<Theme>(lightTheme);
 
   const toggleTheme = () => {
-    setTheme(prevTheme => prevTheme.name === 'dark' ? lightTheme : darkTheme);
+    setTheme(prevTheme => prevTheme.name === 'light' ? darkTheme : lightTheme);
   };
 
   return (
@@ -25,12 +25,4 @@ export const ThemeProvider: React.FC<{ children: ReactNode }> = ({ children }) =
       </StyledThemeProvider>
     </ThemeContext.Provider>
   );
-};
-
-export const useTheme = () => {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useTheme deve ser usado dentro de ThemeProvider');
-  }
-  return context;
 };
