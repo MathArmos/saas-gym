@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 interface UseCrudOperationsProps<T> {
   loadData: () => Promise<void>;
-  createFn: (item: T) => Promise<any>;
-  updateFn: (id: string, item: T) => Promise<any>;
-  deleteFn: (id: string) => Promise<any>;
+  createFn: (item: T) => Promise<unknown>;
+  updateFn: (id: string, item: T) => Promise<unknown>;
+  deleteFn: (id: string) => Promise<unknown>;
 }
 
 export function useCrudOperations<T extends { id: string }>({

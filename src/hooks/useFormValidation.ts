@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 interface ValidationRule {
-  validate: (value: any) => boolean;
+  validate: (value: unknown) => boolean;
   message: string;
 }
 
@@ -9,14 +9,14 @@ interface ValidationRules {
   [key: string]: ValidationRule[];
 }
 
-export function useFormValidation<T extends Record<string, any>>(
+export function useFormValidation<T extends Record<string, unknown>>(
   initialValues: T,
   validationRules: ValidationRules
 ) {
   const [formData, setFormData] = useState<T>(initialValues);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const validateField = (field: string, value: any): string => {
+  const validateField = (field: string, value: unknown): string => {
     const rules = validationRules[field];
     if (!rules) return '';
 
@@ -42,7 +42,7 @@ export function useFormValidation<T extends Record<string, any>>(
     return Object.keys(newErrors).length === 0;
   };
 
-  const handleChange = (field: keyof T, value: any) => {
+  const handleChange = <K extends keyof T>(field: K, value: T[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     
     if (errors[field as string]) {
@@ -55,7 +55,7 @@ export function useFormValidation<T extends Record<string, any>>(
     setErrors({});
   };
 
-  const setFieldValue = (field: keyof T, value: any) => {
+  const setFieldValue = <K extends keyof T>(field: K, value: T[K]) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
   };
 

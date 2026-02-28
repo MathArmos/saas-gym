@@ -89,8 +89,8 @@ export const useDashboard = (): UseDashboardReturn => {
     try {
       const data = await getDashboardSummary(year, month);
       setSummary(data);
-    } catch (err: any) {
-      setErrorSummary(err.message || 'Erro ao carregar resumo');
+    } catch (err: unknown) {
+      setErrorSummary(err instanceof Error ? err.message : 'Erro ao carregar resumo');
       console.error('Erro ao carregar summary:', err);
     } finally {
       setLoadingSummary(false);
@@ -107,8 +107,8 @@ export const useDashboard = (): UseDashboardReturn => {
     try {
       const data = await getDashboardCharts(startDate, endDate);
       setCharts(data);
-    } catch (err: any) {
-      setErrorCharts(err.message || 'Erro ao carregar gráficos');
+    } catch (err: unknown) {
+      setErrorCharts(err instanceof Error ? err.message : 'Erro ao carregar gráficos');
       console.error('Erro ao carregar charts:', err);
     } finally {
       setLoadingCharts(false);
@@ -125,8 +125,8 @@ export const useDashboard = (): UseDashboardReturn => {
     try {
       const data = await getGoals();
       setGoals(data);
-    } catch (err: any) {
-      setErrorGoals(err.message || 'Erro ao carregar metas');
+    } catch (err: unknown) {
+      setErrorGoals(err instanceof Error ? err.message : 'Erro ao carregar metas');
       console.error('Erro ao carregar goals:', err);
     } finally {
       setLoadingGoals(false);
@@ -166,7 +166,7 @@ export const useDashboard = (): UseDashboardReturn => {
       refreshCharts();
       refreshGoals();
     }
-  }, [isAuthenticated, hasTenantSelected, currentTenant?.id]);
+  }, [isAuthenticated, hasTenantSelected, currentTenant?.id, refreshSummary, refreshCharts, refreshGoals]);
 
   // Clear data when tenant changes
   useEffect(() => {

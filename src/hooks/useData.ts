@@ -1,2 +1,8 @@
-// Re-export do hook do DataContext para facilitar imports
-export { useData } from '../contexts/DataContext';
+import { useContext } from 'react';
+import { DataContext } from '../contexts/DataContext';
+
+export const useData = () => {
+  const context = useContext(DataContext);
+  if (!context) throw new Error('useData deve ser usado dentro de DataProvider');
+  return context;
+};
