@@ -186,7 +186,7 @@ export const Input = styled.input`
   }
 `;
 
-export const LoginButton = styled.button<{ loading?: boolean }>`
+export const LoginButton = styled.button<{ $loading?: boolean }>`
   padding: 14px;
   background: linear-gradient(135deg, #A78BFA 0%, #8B5CF6 100%);
   color: #ffffff;
@@ -195,18 +195,18 @@ export const LoginButton = styled.button<{ loading?: boolean }>`
   font-size: 16px;
   font-weight: 600;
   font-family: 'Poppins', sans-serif;
-  cursor: ${props => props.loading ? 'not-allowed' : 'pointer'};
-  opacity: ${props => props.loading ? 0.7 : 1};
+  cursor: ${props => props.$loading ? 'not-allowed' : 'pointer'};
+  opacity: ${props => props.$loading ? 0.7 : 1};
   transition: all 0.3s ease;
   margin-top: 10px;
-  
+
   &:hover {
-    transform: ${props => props.loading ? 'none' : 'translateY(-2px)'};
-    box-shadow: ${props => props.loading ? 'none' : '0 10px 25px rgba(139, 92, 246, 0.3)'};
+    transform: ${props => props.$loading ? 'none' : 'translateY(-2px)'};
+    box-shadow: ${props => props.$loading ? 'none' : '0 10px 25px rgba(139, 92, 246, 0.3)'};
   }
-  
+
   &:active {
-    transform: ${props => props.loading ? 'none' : 'translateY(0)'};
+    transform: ${props => props.$loading ? 'none' : 'translateY(0)'};
   }
 `;
 

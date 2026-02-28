@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useAuth } from '../../hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { GiSpartanHelmet } from 'react-icons/gi';
@@ -41,8 +42,10 @@ function Login() {
     try {
       await login(email, password);
       navigate('/membros');
-    } catch (error: any) {
-      const message = error.response?.data?.error || 'Erro ao fazer login. Verifique suas credenciais.';
+    } catch (error: unknown) {
+      const message = isAxiosError(error)
+        ? (error.response?.data?.error ?? 'Erro ao fazer login. Verifique suas credenciais.')
+        : 'Erro ao fazer login. Verifique suas credenciais.';
       alert(message);
     } finally {
       setLoading(false);
@@ -108,7 +111,7 @@ function Login() {
               />
             </FormGroup>
 
-            <LoginButton type="submit" loading={loading} disabled={loading}>
+            <LoginButton type="submit" $loading={loading} disabled={loading}>
               {loading ? 'Entrando...' : 'Entrar'}
             </LoginButton>
           </LoginForm>

@@ -1,5 +1,12 @@
 // TODO: Implementar quando tiver backend real
 
+export interface JwtPayload {
+  sub: string;
+  exp: number;
+  iat: number;
+  [key: string]: unknown;
+}
+
 // Funções de gerenciamento de token
 export const getToken = (): string | null => {
   // TODO: Implementar
@@ -28,7 +35,7 @@ export const isTokenValid = (token: string): boolean => {
 };
 
 // Decodificar token JWT
-export const decodeToken = (token: string): any => {
+export const decodeToken = (token: string): JwtPayload | null => {
   // TODO: Implementar decode JWT
   // const payload = JSON.parse(atob(token.split('.')[1]));
   // return payload;
