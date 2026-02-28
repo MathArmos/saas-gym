@@ -1,9 +1,8 @@
-import React from 'react';
 import styled from 'styled-components';
 
 // Overlay - fundo escuro atrás do pop-up
-export const PopupOverlay = styled.div<{ isOpen: boolean }>`
-  display: ${props => props.isOpen ? 'flex' : 'none'};
+export const PopupOverlay = styled.div<{ $isOpen: boolean }>`
+  display: ${props => props.$isOpen ? 'flex' : 'none'};
   position: fixed;
   top: 0;
   left: 0;
@@ -27,7 +26,7 @@ export const PopupOverlay = styled.div<{ isOpen: boolean }>`
 `;
 
 // Container do Pop-up
-export const PopupContainer = styled.div<{ size?: 'small' | 'medium' | 'large' }>`
+export const PopupContainer = styled.div<{ $size?: 'small' | 'medium' | 'large' }>`
   background-color: #ffffff;
   border-radius: 12px;
   padding: 24px;
@@ -37,10 +36,10 @@ export const PopupContainer = styled.div<{ size?: 'small' | 'medium' | 'large' }
   overflow-y: auto;
   animation: slideUp 0.3s ease;
   font-family: 'Poppins', sans-serif;
-  
+
   /* Tamanhos do pop-up */
   width: ${props => {
-    switch(props.size) {
+    switch(props.$size) {
       case 'small': return '400px';
       case 'large': return '800px';
       default: return '600px'; // medium
@@ -141,7 +140,7 @@ export const PopupFooter = styled.div`
 `;
 
 // Botões do Pop-up
-export const PopupButton = styled.button<{ variant?: 'primary' | 'secondary' | 'danger' | 'warning' }>`
+export const PopupButton = styled.button<{ $variant?: 'primary' | 'secondary' | 'danger' | 'warning' }>`
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 600;
@@ -150,10 +149,10 @@ export const PopupButton = styled.button<{ variant?: 'primary' | 'secondary' | '
   cursor: pointer;
   transition: all 0.2s ease;
   min-width: 100px;
-  
+
   /* Variantes de cores */
   ${props => {
-    switch(props.variant) {
+    switch(props.$variant) {
       case 'primary':
         return `
           background-color: #007bff;
@@ -209,12 +208,12 @@ export const ConfirmPopupContent = styled.div`
   padding: 20px 0;
 `;
 
-export const ConfirmPopupIcon = styled.div<{ type?: 'warning' | 'danger' | 'info' }>`
+export const ConfirmPopupIcon = styled.div<{ $type?: 'warning' | 'danger' | 'info' }>`
   font-size: 48px;
   margin-bottom: 16px;
-  
+
   ${props => {
-    switch(props.type) {
+    switch(props.$type) {
       case 'warning':
         return 'color: #ffc107;';
       case 'danger':
@@ -237,29 +236,29 @@ export const ConfirmPopupMessage = styled.p`
 // 🔘 BOTÕES REUTILIZÁVEIS
 // ========================================
 
-export const Button = styled.button<{ 
-  variant?: 'primary' | 'secondary' | 'danger' | 'success';
-  size?: 'small' | 'medium' | 'large';
-  fullWidth?: boolean;
+export const Button = styled.button<{
+  $variant?: 'primary' | 'secondary' | 'danger' | 'success';
+  $size?: 'small' | 'medium' | 'large';
+  $fullWidth?: boolean;
 }>`
-  padding: ${({ size }) => {
-    switch(size) {
+  padding: ${({ $size }) => {
+    switch($size) {
       case 'small': return '8px 16px';
       case 'large': return '14px 32px';
       default: return '12px 24px'; // medium
     }
   }};
-  
-  min-width: ${({ size }) => {
-    switch(size) {
+
+  min-width: ${({ $size }) => {
+    switch($size) {
       case 'small': return '120px';
       case 'large': return '200px';
       default: return '180px'; // medium
     }
   }};
-  
-  width: ${({ fullWidth }) => fullWidth ? '100%' : 'auto'};
-  
+
+  width: ${({ $fullWidth }) => $fullWidth ? '100%' : 'auto'};
+
   font-size: 15px;
   font-weight: 600;
   color: #ffffff;
@@ -268,9 +267,9 @@ export const Button = styled.button<{
   cursor: pointer;
   transition: all 0.3s ease;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  
-  background-color: ${({ variant }) => {
-    switch(variant) {
+
+  background-color: ${({ $variant }) => {
+    switch($variant) {
       case 'secondary': return '#6c757d';
       case 'danger': return '#dc3545';
       case 'success': return '#28a745';
@@ -279,8 +278,8 @@ export const Button = styled.button<{
   }};
 
   &:hover {
-    background-color: ${({ variant }) => {
-      switch(variant) {
+    background-color: ${({ $variant }) => {
+      switch($variant) {
         case 'secondary': return '#5a6268';
         case 'danger': return '#c82333';
         case 'success': return '#218838';
@@ -290,25 +289,25 @@ export const Button = styled.button<{
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
     transform: translateY(-2px);
   }
-  
+
   &:active {
     transform: translateY(0);
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
-  
+
   &:disabled {
     background-color: #cccccc;
     cursor: not-allowed;
     opacity: 0.6;
-    
+
     &:hover {
       transform: none;
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
     }
   }
-  
+
   @media (max-width: 768px) {
-    width: ${({ fullWidth }) => fullWidth ? '100%' : 'auto'};
+    width: ${({ $fullWidth }) => $fullWidth ? '100%' : 'auto'};
     padding: 14px 20px;
   }
 `;
@@ -348,9 +347,9 @@ export const TitlePage = styled.h1`
 `;
 
 
-export const TableHeader = styled.div`
+export const TableHeader = styled.div<{ $columns?: string }>`
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: ${({ $columns }) => $columns || '2fr 1fr 1fr'};
   gap: 20px;
   padding: 16px;
   border-bottom: 2px solid ${({ theme }) => theme.accent};
@@ -392,17 +391,17 @@ export const ActionsContainer = styled.div`
   transition: opacity 0.2s ease;
 `;
 
-export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'delete' }>`
-  background: ${({ variant, theme }) => 
-    variant === 'edit' ? theme.accent : 'transparent'};
+export const ActionButton = styled.button<{ $variant?: 'edit' | 'archive' | 'delete' }>`
+  background: ${({ $variant, theme }) =>
+    $variant === 'edit' ? theme.accent : 'transparent'};
   border: none;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
   align-items: center;
   justify-content: center;
-  
-  ${({ variant, theme }) => variant === 'edit' ? `
+
+  ${({ $variant, theme }) => $variant === 'edit' ? `
     width: 32px;
     height: 32px;
     border-radius: 50%;
@@ -430,7 +429,7 @@ export const ActionButton = styled.button<{ variant?: 'edit' | 'archive' | 'dele
       
       &:hover {
         opacity: 1;
-        color: ${variant === 'delete' ? '#dc3545' : theme.accent};
+        color: ${$variant === 'delete' ? '#dc3545' : theme.accent};
       }
     }
   `}
@@ -470,16 +469,16 @@ export const SearchIcon = styled.div`
 `;
 
 
-export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | 'info' | 'neutral' }>`
+export const Badge = styled.span<{ $variant?: 'success' | 'warning' | 'error' | 'info' | 'neutral' }>`
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  
-  ${({ variant }) => {
-    switch (variant) {
+
+  ${({ $variant }) => {
+    switch ($variant) {
       case 'success':
         return `
           background: #d1fae5;
@@ -510,13 +509,13 @@ export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | '
   }}
 `;
 
-export const ConfirmModalIcon = styled.div<{ type?:'danger' | 'warning' | 'info'}>`
+export const ConfirmModalIcon = styled.div<{ $type?: 'danger' | 'warning' | 'info' }>`
   font-size: 48px;
   text-align: center;
   margin-bottom: 16px;
 
-  ${({ type }) => {
-    switch(type) {
+  ${({ $type }) => {
+    switch($type) {
       case 'danger':
         return 'color: #dc3545'
       case 'warning':
@@ -537,30 +536,56 @@ export const ConfirmModalMessage = styled.p`
 
 export const darkTheme = {
   name: "dark" as const,
+  // Layout & surfaces
   background: "#1A1919",
-  text: "#F5F5F5",
-  sidebarBg: "#0B0B0B",
   outerBg: "#141414",
-  moduleBg: "#1C1C1C",
-  cardBg: "#1A1A1A",
-  border: "#2A2A2A",
+  sidebarBg: "#0B0B0B",
+  moduleBg: "#1E1E1E",
+  cardBg: "#222222",
+  darkCard: "#000000",
+  // Text
+  text: "#F5F5F5",
+  textSecondary: "#9CA3AF",
+  textMuted: "#6B7280",
+  textInverse: "#111111",
+  // Brand
   accent: "#A78BFA",
-  shadow: "0px 8px 20px rgba(0, 0, 0, 0.5)",
-  shadowSoft: "0px 4px 10px rgba(0, 0, 0, 0.35)",
+  // Borders & shadows
+  border: "#2C2C2C",
+  shadow: "0px 4px 16px rgba(0, 0, 0, 0.4)",
+  shadowSoft: "0px 2px 8px rgba(0, 0, 0, 0.28)",
+  // Semantic
+  success: "#4ADE80",
+  successBg: "#14532D",
+  error: "#F87171",
+  errorBg: "#7F1D1D",
 };
 
 export const lightTheme = {
   name: "light" as const,
-  background: "#F3F4F6",
-  text: "#1F2937",
-  sidebarBg: "#FFFFFF",
-  outerBg: "#FFFFFF",
-  moduleBg: "#FFFFFF",
-  cardBg: "#FAFAFA",
-  border: "#E5E7EB",
-  accent: "#8B5CF6",
-  shadow: "0px 4px 16px rgba(0,0,0,0.1)",
-  shadowSoft: "0px 2px 10px rgba(0,0,0,0.08)",
+  // Layout & surfaces
+  background: "#F0EAE0",
+  outerBg: "#F0EAE0",
+  sidebarBg: "#FAF7F3",
+  moduleBg: "#F5F1EB",
+  cardBg: "#F8F4EE",
+  darkCard: "#111111",
+  // Text
+  text: "#111111",
+  textSecondary: "#6B7280",
+  textMuted: "#9CA3AF",
+  textInverse: "#FFFFFF",
+  // Brand
+  accent: "#111111",
+  // Borders & shadows
+  border: "#E2DAD0",
+  shadow: "0px 4px 16px rgba(0,0,0,0.07)",
+  shadowSoft: "0px 2px 6px rgba(0,0,0,0.05)",
+  // Semantic
+  success: "#16A34A",
+  successBg: "#DCFCE7",
+  error: "#DC2626",
+  errorBg: "#FEE2E2",
 };
 
 export type Theme = typeof darkTheme | typeof lightTheme;
@@ -569,9 +594,9 @@ export type Theme = typeof darkTheme | typeof lightTheme;
 // 📊 TABELA GENÉRICA
 // ========================================
 
-export const TableRow = styled.div<{ columns?: string }>`
+export const TableRow = styled.div<{ $columns?: string }>`
   display: grid;
-  grid-template-columns: ${({ columns }) => columns || '2fr 1fr 1fr auto'};
+  grid-template-columns: ${({ $columns }) => $columns || '2fr 1fr 1fr auto'};
   gap: 20px;
   padding: 16px;
   border-bottom: 1px solid ${({ theme }) => theme.border};
@@ -618,7 +643,7 @@ export const DropdownButton = styled.button`
   }
 `;
 
-export const DropdownMenu = styled.div<{ isOpen: boolean }>`
+export const DropdownMenu = styled.div<{ $isOpen: boolean }>`
   position: absolute;
   right: 0;
   top: 100%;
@@ -629,14 +654,14 @@ export const DropdownMenu = styled.div<{ isOpen: boolean }>`
   box-shadow: ${({ theme }) => theme.shadow};
   min-width: 200px;
   z-index: 1000;
-  opacity: ${({ isOpen }) => (isOpen ? '1' : '0')};
-  visibility: ${({ isOpen }) => (isOpen ? 'visible' : 'hidden')};
-  transform: ${({ isOpen }) => (isOpen ? 'translateY(0)' : 'translateY(-10px)')};
+  opacity: ${({ $isOpen }) => ($isOpen ? '1' : '0')};
+  visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
+  transform: ${({ $isOpen }) => ($isOpen ? 'translateY(0)' : 'translateY(-10px)')};
   transition: all 0.2s ease;
   font-family: 'Poppins', sans-serif;
 `;
 
-export const DropdownItem = styled.button<{ variant?: 'default' | 'danger' }>`
+export const DropdownItem = styled.button<{ $variant?: 'default' | 'danger' }>`
   width: 100%;
   padding: 12px 16px;
   border: none;
@@ -647,8 +672,8 @@ export const DropdownItem = styled.button<{ variant?: 'default' | 'danger' }>`
   align-items: center;
   gap: 12px;
   font-size: 14px;
-  color: ${({ variant, theme }) => 
-    variant === 'danger' ? '#dc3545' : theme.text};
+  color: ${({ $variant, theme }) =>
+    $variant === 'danger' ? '#dc3545' : theme.text};
   transition: background 0.2s ease;
   font-family: 'Poppins', sans-serif;
   
@@ -754,7 +779,7 @@ export const TimelineItem = styled.div`
   }
 `;
 
-export const TimelineDot = styled.div<{ variant?: 'success' | 'warning' | 'error' | 'info' }>`
+export const TimelineDot = styled.div<{ $variant?: 'success' | 'warning' | 'error' | 'info' }>`
   width: 24px;
   height: 24px;
   border-radius: 50%;
@@ -763,9 +788,9 @@ export const TimelineDot = styled.div<{ variant?: 'success' | 'warning' | 'error
   justify-content: center;
   flex-shrink: 0;
   margin-top: 4px;
-  
-  ${({ variant }) => {
-    switch (variant) {
+
+  ${({ $variant }) => {
+    switch ($variant) {
       case 'success':
         return `
           background: #d1fae5;
@@ -817,15 +842,15 @@ export const TimelineDate = styled.div`
 // 👤 USER CARD (SIDEBAR)
 // ========================================
 
-export const UserCard = styled.div<{ variant?: 'dark' | 'accent' }>`
+export const UserCard = styled.div<{ $variant?: 'dark' | 'accent' }>`
   padding: 12px;
   border-radius: 8px;
   margin: 12px 16px;
   font-family: 'Poppins', sans-serif;
   transition: all 0.2s ease;
-  
-  ${({ variant, theme }) => {
-    if (variant === 'accent') {
+
+  ${({ $variant, theme }) => {
+    if ($variant === 'accent') {
       return `
         background: linear-gradient(135deg, ${theme.accent}15 0%, ${theme.accent}25 100%);
         border: 1px solid ${theme.accent}40;
@@ -850,7 +875,7 @@ export const UserCardHeader = styled.div`
   margin-bottom: 6px;
 `;
 
-export const UserAvatar = styled.div<{ variant?: 'dark' | 'accent' }>`
+export const UserAvatar = styled.div<{ $variant?: 'dark' | 'accent' }>`
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -860,9 +885,9 @@ export const UserAvatar = styled.div<{ variant?: 'dark' | 'accent' }>`
   font-weight: 600;
   font-size: 14px;
   flex-shrink: 0;
-  
-  ${({ variant, theme }) => {
-    if (variant === 'accent') {
+
+  ${({ $variant, theme }) => {
+    if ($variant === 'accent') {
       return `
         background: ${theme.accent};
         color: #ffffff;
@@ -916,18 +941,18 @@ export const FormLabel = styled.label`
   font-family: 'Poppins', sans-serif;
 `;
 
-export const FormInput = styled.input<{ hasError?: boolean }>`
+export const FormInput = styled.input<{ $hasError?: boolean }>`
   width: 100%;
   padding: 10px;
   border-radius: 6px;
-  border: 2px solid ${({ hasError }) => (hasError ? '#dc3545' : '#ddd')};
+  border: 2px solid ${({ $hasError }) => ($hasError ? '#dc3545' : '#ddd')};
   font-size: 14px;
   font-family: 'Poppins', sans-serif;
   transition: border-color 0.2s ease;
-  
+
   &:focus {
     outline: none;
-    border-color: ${({ hasError }) => (hasError ? '#dc3545' : '#007bff')};
+    border-color: ${({ $hasError }) => ($hasError ? '#dc3545' : '#007bff')};
   }
   
   &:disabled {
@@ -937,19 +962,19 @@ export const FormInput = styled.input<{ hasError?: boolean }>`
   }
 `;
 
-export const FormSelect = styled.select<{ hasError?: boolean }>`
+export const FormSelect = styled.select<{ $hasError?: boolean }>`
   width: 100%;
   padding: 10px;
   border-radius: 6px;
-  border: 2px solid ${({ hasError }) => (hasError ? '#dc3545' : '#ddd')};
+  border: 2px solid ${({ $hasError }) => ($hasError ? '#dc3545' : '#ddd')};
   font-size: 14px;
   font-family: 'Poppins', sans-serif;
   cursor: pointer;
   transition: border-color 0.2s ease;
-  
+
   &:focus {
     outline: none;
-    border-color: ${({ hasError }) => (hasError ? '#dc3545' : '#007bff')};
+    border-color: ${({ $hasError }) => ($hasError ? '#dc3545' : '#007bff')};
   }
   
   &:disabled {
