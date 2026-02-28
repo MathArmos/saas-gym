@@ -9,6 +9,14 @@ import {
 } from '../../../uikit';
 import MemberForm from './MemberForm';
 
+interface CreditCardInfo {
+  holderName: string;
+  number: string;
+  expiryMonth: string;
+  expiryYear: string;
+  ccv: string;
+}
+
 interface Member {
   id: string;
   idTurnstile: string;
@@ -26,6 +34,7 @@ interface Member {
   registrationDate: string;
   status: string;
   paymentMethod: string;
+  creditCard?: CreditCardInfo;
 }
 
 interface Plano {
@@ -50,7 +59,7 @@ const CreateMemberModal: React.FC<CreateMemberModalProps> = ({ isOpen, onClose, 
 
   return (
     <>
-      <PopupOverlay isOpen={isOpen} onClick={onClose}>
+      <PopupOverlay $isOpen={isOpen} onClick={onClose}>
         <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
           <PopupHeader>
             <PopupTitle>Cadastrar Membro</PopupTitle>

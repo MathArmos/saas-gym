@@ -53,7 +53,7 @@ const EditMemberModal: React.FC<EditMemberModalProps> = ({ isOpen, member, onClo
   if (!isOpen || !member) return null;
 
   return (
-    <PopupOverlay isOpen={isOpen} onClick={onClose}>
+    <PopupOverlay $isOpen={isOpen} onClick={onClose}>
       <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>

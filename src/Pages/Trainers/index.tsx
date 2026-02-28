@@ -313,7 +313,7 @@ function Trainers() {
             </ButtonContainer>
 
             {/* Modal Criar */}
-            <PopupOverlay isOpen={isCreateModalOpen} onClick={() => setIsCreateModalOpen(false)}>
+            <PopupOverlay $isOpen={isCreateModalOpen} onClick={() => setIsCreateModalOpen(false)}>
                 <PopupContainer onClick={(e) => e.stopPropagation()}>
                         <PopupHeader>
                             <h2 style={{ color: '#000', margin: 0 }}>Cadastrar Treinador</h2>
@@ -324,7 +324,7 @@ function Trainers() {
                                 <FormInput
                                     value={formData.nome}
                                     onChange={(e) => handleInputChange('nome', e.target.value)}
-                                    hasError={!!errors.nome}
+                                    $hasError={!!errors.nome}
                                 />
                                 {errors.nome && <ErrorMessage>{errors.nome}</ErrorMessage>}
                             </FormField>
@@ -336,7 +336,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('cpf', e.target.value)}
                                     placeholder="000.000.000-00"
                                     maxLength={14}
-                                    hasError={!!errors.cpf}
+                                    $hasError={!!errors.cpf}
                                 />
                                 {errors.cpf && <ErrorMessage>{errors.cpf}</ErrorMessage>}
                             </FormField>
@@ -348,7 +348,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('telefone', e.target.value)}
                                     placeholder="(00) 00000-0000"
                                     maxLength={15}
-                                    hasError={!!errors.telefone}
+                                    $hasError={!!errors.telefone}
                                 />
                                 {errors.telefone && <ErrorMessage>{errors.telefone}</ErrorMessage>}
                             </FormField>
@@ -359,7 +359,7 @@ function Trainers() {
                                     type="email"
                                     value={formData.email}
                                     onChange={(e) => handleInputChange('email', e.target.value)}
-                                    hasError={!!errors.email}
+                                    $hasError={!!errors.email}
                                 />
                                 {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
                             </FormField>
@@ -381,7 +381,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('cref', e.target.value)}
                                     placeholder="123456-G/SP"
                                     maxLength={13}
-                                    hasError={!!errors.cref}
+                                    $hasError={!!errors.cref}
                                 />
                                 {errors.cref && <ErrorMessage>{errors.cref}</ErrorMessage>}
                             </FormField>
@@ -392,7 +392,7 @@ function Trainers() {
                                     type="date"
                                     value={formData.dataContratacao}
                                     onChange={(e) => handleInputChange('dataContratacao', e.target.value)}
-                                    hasError={!!errors.dataContratacao}
+                                    $hasError={!!errors.dataContratacao}
                                 />
                                 {errors.dataContratacao && <ErrorMessage>{errors.dataContratacao}</ErrorMessage>}
                             </FormField>
@@ -410,7 +410,7 @@ function Trainers() {
             </PopupOverlay>
 
             {/* Modal Editar */}
-            <PopupOverlay isOpen={isEditModalOpen} onClick={() => setIsEditModalOpen(false)}>
+            <PopupOverlay $isOpen={isEditModalOpen} onClick={() => setIsEditModalOpen(false)}>
                     <PopupContainer onClick={(e) => e.stopPropagation()}>
                         <PopupHeader>
                             <h2 style={{ color: '#000', margin: 0 }}>Editar Treinador</h2>
@@ -421,7 +421,7 @@ function Trainers() {
                                 <FormInput
                                     value={formData.nome}
                                     onChange={(e) => handleInputChange('nome', e.target.value)}
-                                    hasError={!!errors.nome}
+                                    $hasError={!!errors.nome}
                                 />
                                 {errors.nome && <ErrorMessage>{errors.nome}</ErrorMessage>}
                             </FormField>
@@ -433,7 +433,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('cpf', e.target.value)}
                                     placeholder="000.000.000-00"
                                     maxLength={14}
-                                    hasError={!!errors.cpf}
+                                    $hasError={!!errors.cpf}
                                 />
                                 {errors.cpf && <ErrorMessage>{errors.cpf}</ErrorMessage>}
                             </FormField>
@@ -445,7 +445,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('telefone', e.target.value)}
                                     placeholder="(00) 00000-0000"
                                     maxLength={15}
-                                    hasError={!!errors.telefone}
+                                    $hasError={!!errors.telefone}
                                 />
                                 {errors.telefone && <ErrorMessage>{errors.telefone}</ErrorMessage>}
                             </FormField>
@@ -456,7 +456,7 @@ function Trainers() {
                                     type="email"
                                     value={formData.email}
                                     onChange={(e) => handleInputChange('email', e.target.value)}
-                                    hasError={!!errors.email}
+                                    $hasError={!!errors.email}
                                 />
                                 {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
                             </FormField>
@@ -478,7 +478,7 @@ function Trainers() {
                                     onChange={(e) => handleInputChange('cref', e.target.value)}
                                     placeholder="123456-G/SP"
                                     maxLength={13}
-                                    hasError={!!errors.cref}
+                                    $hasError={!!errors.cref}
                                 />
                                 {errors.cref && <ErrorMessage>{errors.cref}</ErrorMessage>}
                             </FormField>
@@ -489,7 +489,7 @@ function Trainers() {
                                     type="date"
                                     value={formData.dataContratacao}
                                     onChange={(e) => handleInputChange('dataContratacao', e.target.value)}
-                                    hasError={!!errors.dataContratacao}
+                                    $hasError={!!errors.dataContratacao}
                                 />
                                 {errors.dataContratacao && <ErrorMessage>{errors.dataContratacao}</ErrorMessage>}
                             </FormField>

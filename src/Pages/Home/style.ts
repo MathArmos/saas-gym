@@ -13,44 +13,57 @@ export const MetricsGrid = styled.div`
   margin-bottom: 24px;
 `;
 
-export const MetricCard = styled.div`
-  background: ${({ theme }) => theme.cardBg};
-  border-radius: 12px;
+export const MetricCard = styled.div<{ $dark?: boolean }>`
+  background: ${({ theme, $dark }) => $dark ? theme.darkCard : theme.cardBg};
+  border-radius: 16px;
   padding: 24px;
   box-shadow: ${({ theme }) => theme.shadow};
-  border: 1px solid ${({ theme }) => theme.border};
-  transition: transform 0.2s ease;
+  border: 1px solid ${({ theme, $dark }) => $dark ? 'transparent' : theme.border};
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
     box-shadow: ${({ theme }) => theme.shadowSoft};
   }
 `;
 
-export const MetricIcon = styled.div<{ color: string }>`
+export const MetricIcon = styled.div<{ color: string; $dark?: boolean }>`
   width: 48px;
   height: 48px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: ${({ color }) => color}20;
-  color: ${({ color }) => color};
+  background: ${({ color, $dark }) => $dark ? 'rgba(255,255,255,0.15)' : `${color}20`};
+  color: ${({ color, $dark }) => $dark ? '#FFFFFF' : color};
   font-size: 24px;
   margin-bottom: 16px;
 `;
 
-export const MetricLabel = styled.div`
+export const MetricLabel = styled.div<{ $dark?: boolean }>`
   font-size: 14px;
-  color: ${({ theme }) => theme.text};
-  opacity: 0.7;
+  font-weight: 400;
+  color: ${({ theme, $dark }) => $dark ? 'rgba(255,255,255,0.65)' : theme.textSecondary};
   margin-bottom: 8px;
 `;
 
-export const MetricValue = styled.div`
-  font-size: 28px;
+export const MetricValue = styled.div<{ $dark?: boolean }>`
+  font-size: 32px;
   font-weight: 700;
-  color: ${({ theme }) => theme.text};
+  color: ${({ theme, $dark }) => $dark ? theme.textInverse : theme.text};
+`;
+
+export const MetricBadge = styled.span<{ variant: 'positive' | 'negative' }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  margin-top: 8px;
+  background: ${({ variant, theme }) => variant === 'positive' ? theme.successBg : theme.errorBg};
+  color: ${({ variant, theme }) => variant === 'positive' ? theme.success : theme.error};
 `;
 
 export const ChartsGrid = styled.div`
@@ -66,17 +79,26 @@ export const ChartsGrid = styled.div`
 
 export const ChartCard = styled.div`
   background: ${({ theme }) => theme.cardBg};
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 24px;
   box-shadow: ${({ theme }) => theme.shadow};
   border: 1px solid ${({ theme }) => theme.border};
+  border-left: 3px solid ${({ theme }) => theme.accent};
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: ${({ theme }) => theme.shadow};
+  }
 `;
 
 export const ChartTitle = styled.h3`
-  font-size: 18px;
-  font-weight: 600;
+  font-size: 15px;
+  font-weight: 700;
   color: ${({ theme }) => theme.text};
-  margin: 0 0 20px 0;
+  margin: 0;
+  letter-spacing: -0.01em;
+  font-family: 'Poppins', sans-serif;
 `;
 
 export const EmptyState = styled.div`
@@ -85,14 +107,13 @@ export const EmptyState = styled.div`
   align-items: center;
   justify-content: center;
   padding: 60px 20px;
-  color: ${({ theme }) => theme.text};
-  opacity: 0.5;
-  
+  color: ${({ theme }) => theme.textMuted};
+
   svg {
     font-size: 48px;
     margin-bottom: 16px;
   }
-  
+
   p {
     font-size: 16px;
     margin: 0;
@@ -104,7 +125,7 @@ export const LoadingContainer = styled.div`
   align-items: center;
   justify-content: center;
   min-height: 400px;
-  color: ${({ theme }) => theme.text};
+  color: ${({ theme }) => theme.textSecondary};
   font-size: 18px;
 `;
 
@@ -138,21 +159,21 @@ export const AddGoalButton = styled.button`
   align-items: center;
   gap: 8px;
   padding: 10px 16px;
-  background: #8b5cf6;
-  color: white;
+  background: ${({ theme }) => theme.accent};
+  color: ${({ theme }) => theme.textInverse};
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: opacity 0.2s ease;
 
   &:hover {
-    background: #7c3aed;
+    opacity: 0.85;
   }
 
   &:disabled {
-    background: #6b7280;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 `;
@@ -165,10 +186,15 @@ export const GoalsList = styled.div`
 
 export const GoalCard = styled.div`
   background: ${({ theme }) => theme.cardBg};
-  border-radius: 12px;
+  border-radius: 16px;
   padding: 20px;
   box-shadow: ${({ theme }) => theme.shadow};
   border: 1px solid ${({ theme }) => theme.border};
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+  }
 `;
 
 export const GoalCardHeader = styled.div`
@@ -179,12 +205,13 @@ export const GoalCardHeader = styled.div`
 `;
 
 export const GoalPeriod = styled.span`
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
-  color: ${({ theme }) => theme.text};
-  background: #8b5cf620;
+  color: ${({ theme }) => theme.textSecondary};
+  background: ${({ theme }) => theme.border};
   padding: 4px 10px;
-  border-radius: 6px;
+  border-radius: 20px;
+  letter-spacing: 0.02em;
 `;
 
 export const GoalActions = styled.div`
@@ -203,17 +230,18 @@ export const GoalActionButton = styled.button<{ variant?: 'edit' | 'delete' }>`
   cursor: pointer;
   transition: all 0.2s ease;
 
-  ${({ variant }) => variant === 'delete' ? `
-    background: #ef444420;
-    color: #ef4444;
+  ${({ variant, theme }) => variant === 'delete' ? `
+    background: ${theme.errorBg};
+    color: ${theme.error};
     &:hover {
-      background: #ef444440;
+      opacity: 0.75;
     }
   ` : `
-    background: #3b82f620;
-    color: #3b82f6;
+    background: ${theme.border};
+    color: ${theme.textSecondary};
     &:hover {
-      background: #3b82f640;
+      background: ${theme.accent};
+      color: ${theme.textInverse};
     }
   `}
 `;
@@ -232,8 +260,7 @@ export const GoalInfoItem = styled.div`
 
 export const GoalInfoLabel = styled.span`
   font-size: 13px;
-  color: ${({ theme }) => theme.text};
-  opacity: 0.7;
+  color: ${({ theme }) => theme.textSecondary};
 `;
 
 export const GoalInfoValue = styled.span`
@@ -291,16 +318,15 @@ export const ModalCloseButton = styled.button`
   height: 36px;
   border: none;
   background: transparent;
-  color: ${({ theme }) => theme.text};
-  opacity: 0.6;
+  color: ${({ theme }) => theme.textSecondary};
   cursor: pointer;
   border-radius: 8px;
   font-size: 20px;
   transition: all 0.2s ease;
 
   &:hover {
-    opacity: 1;
     background: ${({ theme }) => theme.border};
+    color: ${({ theme }) => theme.text};
   }
 `;
 
@@ -333,12 +359,11 @@ export const FormInput = styled.input`
 
   &:focus {
     outline: none;
-    border-color: #8b5cf6;
+    border-color: ${({ theme }) => theme.accent};
   }
 
   &::placeholder {
-    color: ${({ theme }) => theme.text};
-    opacity: 0.4;
+    color: ${({ theme }) => theme.textMuted};
   }
 `;
 
@@ -353,7 +378,7 @@ export const FormSelect = styled.select`
 
   &:focus {
     outline: none;
-    border-color: #8b5cf6;
+    border-color: ${({ theme }) => theme.accent};
   }
 `;
 
@@ -373,29 +398,162 @@ export const ModalButton = styled.button<{ variant?: 'primary' | 'secondary' }>`
   flex: 1;
   padding: 12px 20px;
   border: none;
-  border-radius: 8px;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
 
-  ${({ variant }) => variant === 'primary' ? `
-    background: #8b5cf6;
-    color: white;
+  ${({ variant, theme }) => variant === 'primary' ? `
+    background: ${theme.accent};
+    color: ${theme.textInverse};
     &:hover {
-      background: #7c3aed;
+      opacity: 0.85;
     }
     &:disabled {
-      background: #6b7280;
+      opacity: 0.5;
       cursor: not-allowed;
     }
   ` : `
     background: transparent;
-    color: inherit;
-    border: 1px solid currentColor;
-    opacity: 0.7;
+    color: ${theme.textSecondary};
+    border: 1px solid ${theme.border};
     &:hover {
-      opacity: 1;
+      border-color: ${theme.accent};
+      color: ${theme.text};
     }
   `}
 `;
+
+// ========================================
+// DONUT CHART LEGEND
+// ========================================
+
+export const DonutChartWrapper = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+  }
+`;
+
+export const DonutChartArea = styled.div`
+  flex: 0 0 55%;
+  position: relative;
+`;
+
+export const DonutLegendList = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+`;
+
+export const DonutLegendItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+`;
+
+export const DonutLegendBullet = styled.span<{ $color: string }>`
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: ${({ $color }) => $color};
+  flex-shrink: 0;
+`;
+
+export const DonutLegendLabel = styled.span`
+  font-size: 13px;
+  color: ${({ theme }) => theme.textSecondary};
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
+
+export const DonutLegendPercent = styled.span`
+  font-size: 13px;
+  font-weight: 600;
+  color: ${({ theme }) => theme.text};
+  white-space: nowrap;
+`;
+
+// ========================================
+// 📊 CHART HEADER
+// ========================================
+
+export const ChartHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+`;
+
+export const ChartSubtitleText = styled.span`
+  font-size: 12px;
+  font-weight: 500;
+  color: ${({ theme }) => theme.textMuted};
+  font-family: 'Poppins', sans-serif;
+  letter-spacing: 0.02em;
+  margin-top: 2px;
+`;
+
+// ========================================
+// 🎨 CHART TOKENS — design system centralizado
+// ========================================
+
+type ChartTheme = {
+  accent: string;
+  textMuted: string;
+  border: string;
+  success: string;
+  error: string;
+};
+
+export const getChartTokens = (theme: ChartTheme) => ({
+  colors: {
+    primary: theme.accent,
+    secondary: theme.textMuted,
+    success: theme.success,
+    error: theme.error,
+    warning: '#F59E0B',
+    neutral: '#9CA3AF',
+  },
+  axes: {
+    stroke: theme.textMuted,
+    fontSize: 11,
+    tickLine: false as const,
+    axisLine: false as const,
+  },
+  grid: {
+    strokeDasharray: '3 3',
+    stroke: theme.border,
+    vertical: false as const,
+  },
+  tooltip: {
+    contentStyle: {
+      backgroundColor: '#111111',
+      border: 'none',
+      borderRadius: '8px',
+      color: '#FFFFFF',
+      fontSize: '13px',
+      padding: '10px 14px',
+      boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
+    },
+  },
+  bar: {
+    radius: [4, 4, 0, 0] as [number, number, number, number],
+    maxBarSize: 40,
+  },
+  area: {
+    strokeWidth: 2,
+  },
+  line: {
+    strokeWidth: 2,
+    dot: false as const,
+  },
+});

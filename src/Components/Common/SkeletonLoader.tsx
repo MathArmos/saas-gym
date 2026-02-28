@@ -17,10 +17,10 @@ const shimmer = keyframes`
   }
 `;
 
-const SkeletonBox = styled.div<{ width: string; height: string; borderRadius: string }>`
+const SkeletonBox = styled.div<{ width: string; height: string; $borderRadius: string }>`
   width: ${props => props.width};
   height: ${props => props.height};
-  border-radius: ${props => props.borderRadius};
+  border-radius: ${props => props.$borderRadius};
   background: ${props => props.theme.cardBg};
   background-image: linear-gradient(
     to right,
@@ -34,10 +34,10 @@ const SkeletonBox = styled.div<{ width: string; height: string; borderRadius: st
   animation: ${shimmer} 1.5s linear infinite;
 `;
 
-const SkeletonContainer = styled.div<{ gap: string }>`
+const SkeletonContainer = styled.div<{ $gap: string }>`
   display: flex;
   flex-direction: column;
-  gap: ${props => props.gap};
+  gap: ${props => props.$gap};
   width: 100%;
 `;
 
@@ -49,13 +49,13 @@ export const SkeletonLoader = ({
   gap = '12px'
 }: SkeletonLoaderProps) => {
   if (rows === 1) {
-    return <SkeletonBox width={width} height={height} borderRadius={borderRadius} />;
+    return <SkeletonBox width={width} height={height} $borderRadius={borderRadius} />;
   }
 
   return (
-    <SkeletonContainer gap={gap}>
+    <SkeletonContainer $gap={gap}>
       {Array.from({ length: rows }).map((_, index) => (
-        <SkeletonBox key={index} width={width} height={height} borderRadius={borderRadius} />
+        <SkeletonBox key={index} width={width} height={height} $borderRadius={borderRadius} />
       ))}
     </SkeletonContainer>
   );

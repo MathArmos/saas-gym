@@ -129,15 +129,15 @@ function Payments() {
     const getStatusBadge = (status: string) => {
         switch (status) {
             case 'pago':
-                return <Badge variant="success">Pago</Badge>;
+                return <Badge $variant="success">Pago</Badge>;
             case 'pendente':
-                return <Badge variant="warning">Pendente</Badge>;
+                return <Badge $variant="warning">Pendente</Badge>;
             case 'atrasado':
-                return <Badge variant="error">Atrasado</Badge>;
+                return <Badge $variant="error">Atrasado</Badge>;
             case 'cancelado':
-                return <Badge variant="neutral">Cancelado</Badge>;
+                return <Badge $variant="neutral">Cancelado</Badge>;
             default:
-                return <Badge variant="info">{status}</Badge>;
+                return <Badge $variant="info">{status}</Badge>;
         }
     };
 
@@ -151,7 +151,7 @@ function Payments() {
             return (
                 <span>
                     {formatarData(dataVencimento)}
-                    <Badge variant="error" style={{ marginLeft: '8px' }}>
+                    <Badge $variant="error" style={{ marginLeft: '8px' }}>
                         {dias} dia{dias > 1 ? 's' : ''} atrasado
                     </Badge>
                 </span>
@@ -160,7 +160,7 @@ function Payments() {
             return (
                 <span>
                     {formatarData(dataVencimento)}
-                    <Badge variant="warning" style={{ marginLeft: '8px' }}>Vence hoje</Badge>
+                    <Badge $variant="warning" style={{ marginLeft: '8px' }}>Vence hoje</Badge>
                 </span>
             );
         }
@@ -306,7 +306,7 @@ function Payments() {
                     </FilterSelect>
                 </FilterBar>
 
-                <TableHeader columns="2fr 1.5fr 1fr 1.5fr 1fr auto">
+                <TableHeader $columns="2fr 1.5fr 1fr 1.5fr 1fr auto">
                     <HeaderItem>Membro</HeaderItem>
                     <HeaderItem>Plano</HeaderItem>
                     <HeaderItem>Valor</HeaderItem>
@@ -323,7 +323,7 @@ function Payments() {
                     </div>
                 ) : (
                     pagamentosPaginados.map((pagamento) => (
-                        <TableRow key={pagamento.id} columns="2fr 1.5fr 1fr 1.5fr 1fr auto">
+                        <TableRow key={pagamento.id} $columns="2fr 1.5fr 1fr 1.5fr 1fr auto">
                             <DataItem>{getNomeMembro(pagamento.idMembro)}</DataItem>
                             <DataItem>{getNomePlano(pagamento.idPlano)}</DataItem>
                             <DataItem>{formatarValor(pagamento.valor)}</DataItem>
@@ -334,7 +334,7 @@ function Payments() {
                                 <DropdownButton onClick={() => setOpenDropdownId(openDropdownId === pagamento.id ? null : pagamento.id)}>
                                     <FiMoreVertical />
                                 </DropdownButton>
-                                <DropdownMenu isOpen={openDropdownId === pagamento.id}>
+                                <DropdownMenu $isOpen={openDropdownId === pagamento.id}>
                                     {(pagamento.status === 'pendente' || pagamento.status === 'atrasado') && (
                                         <>
                                             <DropdownItem onClick={() => {
@@ -368,7 +368,7 @@ function Payments() {
                                         <FiClock /> Ver Histórico
                                     </DropdownItem>
                                     {pagamento.status !== 'cancelado' && (
-                                        <DropdownItem variant="danger" onClick={() => {
+                                        <DropdownItem $variant="danger" onClick={() => {
                                             setPagamentoSelecionado(pagamento);
                                             setShowConfirmCancelar(true);
                                             setOpenDropdownId(null);

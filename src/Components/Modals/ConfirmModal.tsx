@@ -32,8 +32,8 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   onCancel
 }) => {
   return (
-    <PopupOverlay isOpen={isOpen} onClick={onCancel}>
-      <PopupContainer size="small" onClick={(e) => e.stopPropagation()}>
+    <PopupOverlay $isOpen={isOpen} onClick={onCancel}>
+      <PopupContainer $size="small" onClick={(e) => e.stopPropagation()}>
         
         {/* CABEÇALHO */}
         <PopupHeader>
@@ -56,11 +56,11 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
         {/* RODAPÉ (BOTÕES) */}
         <PopupFooter>
-          <PopupButton variant="secondary" onClick={onCancel}>
+          <PopupButton $variant="secondary" onClick={onCancel}>
             {cancelText}
           </PopupButton>
-          <PopupButton 
-            variant={variant === 'danger' ? 'danger' : 'primary'} 
+          <PopupButton
+            $variant={variant === 'danger' ? 'danger' : 'primary'}
             onClick={onConfirm}
           >
             {confirmText}

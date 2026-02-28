@@ -10,7 +10,6 @@ import {
   validarCartaoCredito,
   validarCVV,
   formatarCartao,
-  validarNomeCartao,
   validarDataExpiracao,
   validarCEP,
   formatarCEP
@@ -112,30 +111,40 @@ const MemberForm: React.FC<MemberFormProps> = ({
   const planosDisponiveis = planos.filter((p) => p.ativo === 'true');
   const loadingPlanos = false; // Planos já vêm carregados via props
 
-  // Estados do formulário
-  const [id, setId] = useState('');
-  const [idTurnstile, setIdTurnstile] = useState('');
-  const [idPlan, setIdPlan] = useState('');
-  const [name, setName] = useState('');
-  const [cpf, setCpf] = useState('');
-  const [cep, setCep] = useState('');
-  const [neighborhood, setNeighborhood] = useState('');
-  const [street, setStreet] = useState('');
-  const [number, setNumber] = useState('');
-  const [dataBirth, setDataBirth] = useState('');
-  const [gender, setGender] = useState('');
-  const [phone, setPhone] = useState('');
-  const [email, setEmail] = useState('');
-  const [registrationDate, setRegistrationDate] = useState('');
-  const [status, setStatus] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('');
+  // Estados do formulário consolidados em um único objeto para evitar cascata de re-renders
+  const [form, setForm] = useState({
+    id: '',
+    idTurnstile: '',
+    idPlan: '',
+    name: '',
+    cpf: '',
+    cep: '',
+    neighborhood: '',
+    street: '',
+    number: '',
+    dataBirth: '',
+    gender: '',
+    phone: '',
+    email: '',
+    registrationDate: '',
+    status: '',
+    paymentMethod: '',
+    cardHolderName: '',
+    cardNumber: '',
+    cardExpiryMonth: '',
+    cardExpiryYear: '',
+    cardCvv: '',
+  });
 
-  // Estados de cartão de crédito
-  const [cardHolderName, setCardHolderName] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiryMonth, setCardExpiryMonth] = useState('');
-  const [cardExpiryYear, setCardExpiryYear] = useState('');
-  const [cardCvv, setCardCvv] = useState('');
+  const setField = <K extends keyof typeof form>(key: K, value: typeof form[K]) => {
+    setForm((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const {
+    id, idTurnstile, idPlan, name, cpf, cep, neighborhood, street, number,
+    dataBirth, gender, phone, email, registrationDate, status, paymentMethod,
+    cardHolderName, cardNumber, cardExpiryMonth, cardExpiryYear, cardCvv,
+  } = form;
 
   // Estados de erro
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -148,25 +157,32 @@ const MemberForm: React.FC<MemberFormProps> = ({
     }
   }, [planosDisponiveis.length, isEdit, onCancel]);
 
-  // Preenche campos se for edição
+  // Preenche campos se for edição — um único setForm evita cascata de re-renders
   useEffect(() => {
     if (initialData) {
-      setId(initialData.id || '');
-      setIdTurnstile(initialData.idTurnstile || '');
-      setIdPlan(initialData.idPlan || '');
-      setName(initialData.name || '');
-      setCpf(initialData.cpf || '');
-      setCep(initialData.cep || '');
-      setNeighborhood(initialData.neighborhood || '');
-      setStreet(initialData.street || '');
-      setNumber(initialData.number || '');
-      setDataBirth(initialData.dataBirth || '');
-      setGender(initialData.gender || '');
-      setPhone(initialData.phone || '');
-      setEmail(initialData.email || '');
-      setRegistrationDate(initialData.registrationDate || '');
-      setStatus(initialData.status || '');
-      setPaymentMethod(initialData.paymentMethod || '');
+      setForm({
+        id: initialData.id || '',
+        idTurnstile: initialData.idTurnstile || '',
+        idPlan: initialData.idPlan || '',
+        name: initialData.name || '',
+        cpf: initialData.cpf || '',
+        cep: initialData.cep || '',
+        neighborhood: initialData.neighborhood || '',
+        street: initialData.street || '',
+        number: initialData.number || '',
+        dataBirth: initialData.dataBirth || '',
+        gender: initialData.gender || '',
+        phone: initialData.phone || '',
+        email: initialData.email || '',
+        registrationDate: initialData.registrationDate || '',
+        status: initialData.status || '',
+        paymentMethod: initialData.paymentMethod || '',
+        cardHolderName: initialData.creditCard?.holderName || '',
+        cardNumber: initialData.creditCard?.number || '',
+        cardExpiryMonth: initialData.creditCard?.expiryMonth || '',
+        cardExpiryYear: initialData.creditCard?.expiryYear || '',
+        cardCvv: initialData.creditCard?.ccv || '',
+      });
     }
   }, [initialData]);
 
@@ -301,14 +317,14 @@ const MemberForm: React.FC<MemberFormProps> = ({
   };
   
   const handleCPFChange = (value: string) => {
-    setCpf(formatarCPF(value));
+    setField('cpf', formatarCPF(value));
     if (errors.cpf) {
       setErrors({ ...errors, cpf: '' });
     }
   };
-  
+
   const handlePhoneChange = (value: string) => {
-    setPhone(formatarTelefone(value));
+    setField('phone', formatarTelefone(value));
     if (errors.phone) {
       setErrors({ ...errors, phone: '' });
     }
@@ -339,11 +355,11 @@ const MemberForm: React.FC<MemberFormProps> = ({
         <FormSelect
           value={idPlan}
           onChange={(e) => {
-            setIdPlan(e.target.value);
+            setField('idPlan', e.target.value);
             if (errors.idPlan) setErrors({ ...errors, idPlan: '' });
           }}
           disabled={loadingPlanos}
-          hasError={!!errors.idPlan}
+          $hasError={!!errors.idPlan}
         >
           <option value="">Selecione um plano</option>
           {planosDisponiveis.map((plano) => (
@@ -366,10 +382,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
           placeholder="Digite o nome completo"
           value={name}
           onChange={(e) => {
-            setName(e.target.value);
+            setField('name', e.target.value);
             if (errors.name) setErrors({ ...errors, name: '' });
           }}
-          hasError={!!errors.name}
+          $hasError={!!errors.name}
         />
         {errors.name && <ErrorMessage>{errors.name}</ErrorMessage>}
       </FormField>
@@ -383,7 +399,7 @@ const MemberForm: React.FC<MemberFormProps> = ({
           value={cpf}
           onChange={(e) => handleCPFChange(e.target.value)}
           maxLength={14}
-          hasError={!!errors.cpf}
+          $hasError={!!errors.cpf}
         />
         {errors.cpf && <ErrorMessage>{errors.cpf}</ErrorMessage>}
       </FormField>
@@ -397,7 +413,7 @@ const MemberForm: React.FC<MemberFormProps> = ({
           type="text" 
           placeholder="ID da catraca"
           value={idTurnstile}
-          onChange={(e) => setIdTurnstile(e.target.value)}
+          onChange={(e) => setField('idTurnstile', e.target.value)}
           style={{
             width: '100%',
             padding: '10px',
@@ -417,7 +433,7 @@ const MemberForm: React.FC<MemberFormProps> = ({
           value={phone}
           onChange={(e) => handlePhoneChange(e.target.value)}
           maxLength={15}
-          hasError={!!errors.phone}
+          $hasError={!!errors.phone}
         />
         {errors.phone && <ErrorMessage>{errors.phone}</ErrorMessage>}
       </FormField>
@@ -430,10 +446,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
           placeholder="email@exemplo.com"
           value={email}
           onChange={(e) => {
-            setEmail(e.target.value);
+            setField('email', e.target.value);
             if (errors.email) setErrors({ ...errors, email: '' });
           }}
-          hasError={!!errors.email}
+          $hasError={!!errors.email}
         />
         {errors.email && <ErrorMessage>{errors.email}</ErrorMessage>}
       </FormField>
@@ -445,7 +461,7 @@ const MemberForm: React.FC<MemberFormProps> = ({
         </label>
         <select
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => setField('status', e.target.value)}
           style={{
             width: '100%',
             padding: '10px',
@@ -468,10 +484,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
           type="date"
           value={dataBirth}
           onChange={(e) => {
-            setDataBirth(e.target.value);
+            setField('dataBirth', e.target.value);
             if (errors.dataBirth) setErrors({ ...errors, dataBirth: '' });
           }}
-          hasError={!!errors.dataBirth}
+          $hasError={!!errors.dataBirth}
         />
         {errors.dataBirth && <ErrorMessage>{errors.dataBirth}</ErrorMessage>}
       </FormField>
@@ -484,11 +500,11 @@ const MemberForm: React.FC<MemberFormProps> = ({
           placeholder="00000-000"
           value={cep}
           onChange={(e) => {
-            setCep(formatarCEP(e.target.value));
+            setField('cep', formatarCEP(e.target.value));
             if (errors.cep) setErrors({ ...errors, cep: '' });
           }}
           maxLength={9}
-          hasError={!!errors.cep}
+          $hasError={!!errors.cep}
         />
         {errors.cep && <ErrorMessage>{errors.cep}</ErrorMessage>}
       </FormField>
@@ -502,7 +518,7 @@ const MemberForm: React.FC<MemberFormProps> = ({
               type="text"
               placeholder="Rua, Avenida..."
               value={street}
-              onChange={(e) => setStreet(e.target.value)}
+              onChange={(e) => setField('street', e.target.value)}
             />
           </FormField>
           <FormField>
@@ -512,10 +528,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
               placeholder="123"
               value={number}
               onChange={(e) => {
-                setNumber(e.target.value);
+                setField('number', e.target.value);
                 if (errors.number) setErrors({ ...errors, number: '' });
               }}
-              hasError={!!errors.number}
+              $hasError={!!errors.number}
             />
             {errors.number && <ErrorMessage>{errors.number}</ErrorMessage>}
           </FormField>
@@ -528,10 +544,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
         <FormSelect
           value={paymentMethod}
           onChange={(e) => {
-            setPaymentMethod(e.target.value);
+            setField('paymentMethod', e.target.value);
             if (errors.paymentMethod) setErrors({ ...errors, paymentMethod: '' });
           }}
-          hasError={!!errors.paymentMethod}
+          $hasError={!!errors.paymentMethod}
         >
           <option value="">Selecione</option>
           <option value="pix">PIX</option>
@@ -553,10 +569,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
               placeholder="NOME COMO ESTÁ NO CARTÃO"
               value={cardHolderName}
               onChange={(e) => {
-                setCardHolderName(e.target.value.toUpperCase());
+                setField('cardHolderName', e.target.value.toUpperCase());
                 if (errors.cardHolderName) setErrors({ ...errors, cardHolderName: '' });
               }}
-              hasError={!!errors.cardHolderName}
+              $hasError={!!errors.cardHolderName}
             />
             {errors.cardHolderName && <ErrorMessage>{errors.cardHolderName}</ErrorMessage>}
           </FormField>
@@ -568,11 +584,11 @@ const MemberForm: React.FC<MemberFormProps> = ({
               placeholder="0000 0000 0000 0000"
               value={cardNumber}
               onChange={(e) => {
-                setCardNumber(formatarCartao(e.target.value));
+                setField('cardNumber', formatarCartao(e.target.value));
                 if (errors.cardNumber) setErrors({ ...errors, cardNumber: '' });
               }}
               maxLength={19}
-              hasError={!!errors.cardNumber}
+              $hasError={!!errors.cardNumber}
             />
             {errors.cardNumber && <ErrorMessage>{errors.cardNumber}</ErrorMessage>}
           </FormField>
@@ -583,10 +599,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
               <FormSelect
                 value={cardExpiryMonth}
                 onChange={(e) => {
-                  setCardExpiryMonth(e.target.value);
+                  setField('cardExpiryMonth', e.target.value);
                   if (errors.cardExpiry) setErrors({ ...errors, cardExpiry: '' });
                 }}
-                hasError={!!errors.cardExpiry}
+                $hasError={!!errors.cardExpiry}
               >
                 <option value="">Mês</option>
                 {Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0')).map((m) => (
@@ -600,10 +616,10 @@ const MemberForm: React.FC<MemberFormProps> = ({
               <FormSelect
                 value={cardExpiryYear}
                 onChange={(e) => {
-                  setCardExpiryYear(e.target.value);
+                  setField('cardExpiryYear', e.target.value);
                   if (errors.cardExpiry) setErrors({ ...errors, cardExpiry: '' });
                 }}
-                hasError={!!errors.cardExpiry}
+                $hasError={!!errors.cardExpiry}
               >
                 <option value="">Ano</option>
                 {Array.from({ length: 10 }, (_, i) => String(new Date().getFullYear() + i)).map((y) => (
@@ -620,11 +636,11 @@ const MemberForm: React.FC<MemberFormProps> = ({
                 placeholder="000"
                 value={cardCvv}
                 onChange={(e) => {
-                  setCardCvv(e.target.value.replace(/\D/g, '').slice(0, 4));
+                  setField('cardCvv', e.target.value.replace(/\D/g, '').slice(0, 4));
                   if (errors.cardCvv) setErrors({ ...errors, cardCvv: '' });
                 }}
                 maxLength={4}
-                hasError={!!errors.cardCvv}
+                $hasError={!!errors.cardCvv}
               />
               {errors.cardCvv && <ErrorMessage>{errors.cardCvv}</ErrorMessage>}
             </FormField>

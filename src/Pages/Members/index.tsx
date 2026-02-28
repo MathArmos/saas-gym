@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+import { isAxiosError } from "axios";
 import { getMembros, createMembro, updateMembro, deleteMembro } from "../../axios";
 import type { CreditCardData } from "../../axios";
 import { useData } from "../../hooks/useData";
@@ -52,15 +53,15 @@ interface Member {
 function Members() {
     const { planos } = useData();
 
-    const [membros, setMembros] = useState<any[]>([]);
+    const [membros, setMembros] = useState<Member[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
     const itemsPerPage = 10;
     const [showConfirmDelete, setShowConfirmDelete] = useState(false);
-    const [membroParaExcluir, setMembroParaExcluir] = useState<any>(null);
+    const [membroParaExcluir, setMembroParaExcluir] = useState<Member | null>(null);
     const [showConfirmArchive, setShowConfirmArchive] = useState(false);
-    const [membroParaArquivar, setMembroParaArquivar] = useState<any>(null);
+    const [membroParaArquivar, setMembroParaArquivar] = useState<Member | null>(null);
     
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [isEditModalOpen, setIsEditModalOpen] = useState(false);
@@ -104,16 +105,16 @@ function Members() {
             setIsCreateModalOpen(false);
             showSuccess('Membro cadastrado com sucesso!');
 
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Erro ao cadastrar membro:', error);
-            const errorMessage = error.response?.data?.message || 'Erro ao cadastrar membro!';
+            const errorMessage = isAxiosError(error) ? error.response?.data?.error ?? error.response?.data?.message ?? 'Erro ao cadastrar membro!' : 'Erro ao cadastrar membro!';
             showError(errorMessage);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleEditar = (membro: any) => {
+    const handleEditar = (membro: Member) => {
         setMembroEditando(membro);
         setIsEditModalOpen(true);
     };
@@ -127,16 +128,16 @@ function Members() {
             setMembroEditando(null);
             showSuccess('Membro atualizado com sucesso!');
 
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error('Erro ao atualizar:', error);
-            const errorMessage = error.response?.data?.message || 'Erro ao atualizar membro!';
+            const errorMessage = isAxiosError(error) ? error.response?.data?.message || 'Erro ao atualizar membro!' : 'Erro ao atualizar membro!';
             showError(errorMessage);
         } finally {
             setLoading(false);
         }
     };
 
-    const handleArquivar = async (membro: any) => {
+    const handleArquivar = async (membro: Member) => {
         
         setMembroParaArquivar(membro);
         setShowConfirmArchive(true);
@@ -145,10 +146,7 @@ function Members() {
     const confirmarArquivamento = async () => {
         if(membroParaArquivar) {
             try {
-                await updateMembro(membroParaArquivar.id, {
-                    ...membroParaArquivar,
-                    status: 'arquivado'
-                });
+                await updateMembro(membroParaArquivar.id, membroParaArquivar);
                 await carregarDados();
                 showSuccess('Membro arquivado com sucesso!');
             } catch (error) {
@@ -159,7 +157,7 @@ function Members() {
         setShowConfirmArchive(false);
     } 
 
-    const handleExcluir = async (membro: any) => {
+    const handleExcluir = async (membro: Member) => {
         setMembroParaExcluir(membro);
         setShowConfirmDelete(true);
     };
@@ -171,9 +169,9 @@ function Members() {
                 await deleteMembro(membroParaExcluir.id);
                 await carregarDados(); // Recarrega dados do servidor
                 showSuccess('Membro cancelado com sucesso!');
-            } catch (error: any) {
+            } catch (error: unknown) {
                 console.error('Erro ao cancelar:', error);
-                const errorMessage = error.response?.data?.message || 'Erro ao cancelar membro!';
+                const errorMessage = isAxiosError(error) ? error.response?.data?.message || 'Erro ao cancelar membro!' : 'Erro ao cancelar membro!';
                 showError(errorMessage);
             } finally {
                 setLoading(false);
@@ -255,7 +253,7 @@ function Members() {
                         {searchTerm ? 'Nenhum resultado encontrado.' : 'Nenhum membro cadastrado ainda.'}
                     </div>
                 ) : (
-                    membrosPaginados.map((membro: any) => (
+                    membrosPaginados.map((membro) => (
                         <TableRow key={membro.id}>
                             <DataItem>{membro.name}</DataItem>
                             <DataItem>{getNomePlanoLocal(membro.idPlan)}</DataItem>

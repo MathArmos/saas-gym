@@ -5,13 +5,13 @@
 interface Plano {
   id: string;
   nome: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 interface Membro {
   id: string;
   name: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export const getNomePlano = (idPlano: string, planos: Plano[]): string => {

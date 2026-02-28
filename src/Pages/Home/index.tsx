@@ -1,20 +1,18 @@
-import { useMemo, useState, useCallback } from "react";
+import { useMemo } from "react";
+import { useTheme } from 'styled-components';
 import { MainContent, TitlePage } from "../../uikit";
 import { useDashboard } from "../../hooks/useDashboard";
-import type { TenantGoal } from "../../axios";
 import {
   LineChart, Line, BarChart, Bar, PieChart, Pie, AreaChart, Area,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, Label
 } from 'recharts';
-import { FaMoneyBillWave, FaUsers, FaExclamationTriangle, FaChartLine, FaBullseye, FaPlus, FaEdit, FaTrash, FaTimes } from 'react-icons/fa';
+import { FaMoneyBillWave, FaUsers, FaExclamationTriangle, FaChartLine } from 'react-icons/fa';
 import {
   DashboardGrid, MetricsGrid, MetricCard, MetricIcon, MetricLabel, MetricValue,
-  ChartsGrid, ChartCard, ChartTitle, EmptyState, LoadingContainer,
-  GoalsSection, GoalsSectionHeader, GoalsSectionTitle, AddGoalButton,
-  GoalsList, GoalCard, GoalCardHeader, GoalPeriod, GoalActions, GoalActionButton,
-  GoalInfo, GoalInfoItem, GoalInfoLabel, GoalInfoValue,
-  ModalOverlay, ModalContent, ModalHeader, ModalTitle, ModalCloseButton,
-  ModalForm, FormGroup, FormLabel, FormInput, FormSelect, FormRow, ModalActions, ModalButton
+  ChartsGrid, ChartCard, ChartTitle, ChartHeader, ChartSubtitleText, EmptyState, LoadingContainer,
+  DonutChartWrapper, DonutChartArea, DonutLegendList, DonutLegendItem,
+  DonutLegendBullet, DonutLegendLabel, DonutLegendPercent,
+  getChartTokens
 } from './style';
 
 // Helpers para formatação
@@ -27,14 +25,17 @@ const formatPercent = (value: number | null | undefined) => {
   return `${value.toFixed(1)}%`;
 };
 
-// Mapeamento de status para português
+const formatYAxisCurrency = (value: number) =>
+  `R$ ${value.toLocaleString('pt-BR')}`;
+
+// Mapeamento de status para português — paleta semântica por tipo de status
 const statusMap: Record<string, { label: string; color: string }> = {
-  'CONFIRMED': { label: 'Confirmado', color: '#10b981' },
-  'MANUAL': { label: 'Manual', color: '#22c55e' },
-  'PENDING': { label: 'Pendente', color: '#f59e0b' },
-  'OVERDUE': { label: 'Atrasado', color: '#ef4444' },
-  'CANCELLED': { label: 'Cancelado', color: '#6b7280' },
-  'REFUNDED': { label: 'Reembolsado', color: '#8b5cf6' }
+  'CONFIRMED': { label: 'Confirmado', color: '#22C55E' },
+  'MANUAL':    { label: 'Manual',     color: '#16A34A' },
+  'PENDING':   { label: 'Pendente',   color: '#F59E0B' },
+  'OVERDUE':   { label: 'Atrasado',   color: '#EF4444' },
+  'CANCELLED': { label: 'Cancelado',  color: '#9CA3AF' },
+  'REFUNDED':  { label: 'Reembolsado',color: '#6B7280' }
 };
 
 // Nomes dos meses em português
@@ -44,90 +45,17 @@ const monthNames = [
 ];
 
 function Home() {
+  const appTheme = useTheme();
+  const tokens = useMemo(() => getChartTokens(appTheme), [appTheme]);
+
   const {
     summary,
     charts,
-    goals,
-    currentGoal,
     loadingSummary,
     loadingCharts,
-    loadingGoals,
     errorSummary,
     errorCharts,
-    addGoal,
-    editGoal,
-    removeGoal
   } = useDashboard();
-
-  // Modal state
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingGoal, setEditingGoal] = useState<TenantGoal | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-
-  // Form state
-  const [formYear, setFormYear] = useState(new Date().getFullYear());
-  const [formMonth, setFormMonth] = useState(new Date().getMonth() + 1);
-  const [formRevenue, setFormRevenue] = useState('');
-  const [formMembers, setFormMembers] = useState('');
-
-  // Open modal for creating
-  const handleOpenCreateModal = useCallback(() => {
-    setEditingGoal(null);
-    setFormYear(new Date().getFullYear());
-    setFormMonth(new Date().getMonth() + 1);
-    setFormRevenue('');
-    setFormMembers('');
-    setIsModalOpen(true);
-  }, []);
-
-  // Open modal for editing
-  const handleOpenEditModal = useCallback((goal: TenantGoal) => {
-    setEditingGoal(goal);
-    setFormYear(goal.year);
-    setFormMonth(goal.month);
-    setFormRevenue((goal.revenueCents / 100).toString());
-    setFormMembers(goal.membersCount?.toString() || '');
-    setIsModalOpen(true);
-  }, []);
-
-  // Close modal
-  const handleCloseModal = useCallback(() => {
-    setIsModalOpen(false);
-    setEditingGoal(null);
-  }, []);
-
-  // Submit form
-  const handleSubmit = useCallback(async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSaving(true);
-
-    try {
-      const revenueCents = Math.round(parseFloat(formRevenue) * 100);
-      const membersCount = formMembers ? parseInt(formMembers) : undefined;
-
-      if (editingGoal) {
-        await editGoal(editingGoal.id, { revenueCents, membersCount: membersCount || null });
-      } else {
-        await addGoal({ year: formYear, month: formMonth, revenueCents, membersCount });
-      }
-      handleCloseModal();
-    } catch (err) {
-      console.error('Erro ao salvar meta:', err);
-    } finally {
-      setIsSaving(false);
-    }
-  }, [formYear, formMonth, formRevenue, formMembers, editingGoal, addGoal, editGoal, handleCloseModal]);
-
-  // Delete goal
-  const handleDelete = useCallback(async (goal: TenantGoal) => {
-    if (window.confirm(`Excluir meta de ${monthNames[goal.month - 1]}/${goal.year}?`)) {
-      try {
-        await removeGoal(goal.id);
-      } catch (err) {
-        console.error('Erro ao excluir meta:', err);
-      }
-    }
-  }, [removeGoal]);
 
   const isLoading = loadingSummary || loadingCharts;
   const hasError = errorSummary || errorCharts;
@@ -149,7 +77,7 @@ function Home() {
     }));
   }, [charts?.revenueMonthly]);
 
-  // Formata dados de status de pagamentos para o gráfico de pizza
+  // Formata dados de status de pagamentos para o donut chart
   const statusPagamentosData = useMemo(() => {
     if (!charts?.paymentStatus) return [];
     return charts.paymentStatus.map(item => ({
@@ -158,6 +86,53 @@ function Home() {
       color: statusMap[item.status]?.color || '#6b7280'
     }));
   }, [charts?.paymentStatus]);
+
+  const totalPayments = useMemo(() =>
+    statusPagamentosData.reduce((sum, d) => sum + d.value, 0),
+    [statusPagamentosData]
+  );
+
+  const dominantStatus = useMemo(() => {
+    if (!statusPagamentosData.length) return null;
+    const dominant = statusPagamentosData.reduce((a, b) => a.value > b.value ? a : b);
+    const percent = totalPayments > 0 ? Math.round((dominant.value / totalPayments) * 100) : 0;
+    return { name: dominant.name, percent, color: dominant.color };
+  }, [statusPagamentosData, totalPayments]);
+
+  // Dados de métodos de pagamento
+  const metodosPagamentoData = useMemo(() => {
+    if (!charts?.paymentMethods) return [];
+    const methodLabels: Record<string, string> = {
+      'PIX': 'PIX',
+      'CREDIT_CARD': 'Cartão de Crédito',
+      'BOLETO': 'Boleto',
+      'DEBIT_ACCOUNT': 'Débito em Conta'
+    };
+    const methodColors: Record<string, string> = {
+      'PIX': '#16A34A',
+      'CREDIT_CARD': '#111111',
+      'BOLETO': '#9CA3AF',
+      'DEBIT_ACCOUNT': '#6B7280'
+    };
+    return charts.paymentMethods.map(item => ({
+      name: methodLabels[item.method] || item.method,
+      value: item.count,
+      color: methodColors[item.method] || '#6b7280',
+      receita: item.revenueCents / 100
+    }));
+  }, [charts?.paymentMethods]);
+
+  const totalMethods = useMemo(() =>
+    metodosPagamentoData.reduce((sum, d) => sum + d.value, 0),
+    [metodosPagamentoData]
+  );
+
+  const dominantMethod = useMemo(() => {
+    if (!metodosPagamentoData.length) return null;
+    const dominant = metodosPagamentoData.reduce((a, b) => a.value > b.value ? a : b);
+    const percent = totalMethods > 0 ? Math.round((dominant.value / totalMethods) * 100) : 0;
+    return { name: dominant.name, percent, color: dominant.color };
+  }, [metodosPagamentoData, totalMethods]);
 
   // Formata dados de membros por plano
   const membrosPorPlanoData = useMemo(() => {
@@ -179,16 +154,6 @@ function Home() {
     }));
   }, [charts?.growth]);
 
-  // Dados de comparativo (receita vs meta) - usando dados do backend
-  const comparativoMensalData = useMemo(() => {
-    if (!charts?.revenueVsGoal) return [];
-    return charts.revenueVsGoal.map(item => ({
-      mes: formatPeriod(item.period),
-      receita: item.revenueCents / 100,
-      meta: item.goalCents / 100
-    }));
-  }, [charts?.revenueVsGoal]);
-
   // Dados de taxa de inadimplência
   const inadimplenciaData = useMemo(() => {
     if (!charts?.delinquencyRate) return [];
@@ -199,29 +164,6 @@ function Home() {
       total: item.totalCount
     }));
   }, [charts?.delinquencyRate]);
-
-  // Dados de métodos de pagamento
-  const metodosPagamentoData = useMemo(() => {
-    if (!charts?.paymentMethods) return [];
-    const methodLabels: Record<string, string> = {
-      'PIX': 'PIX',
-      'CREDIT_CARD': 'Cartão de Crédito',
-      'BOLETO': 'Boleto',
-      'DEBIT_ACCOUNT': 'Débito em Conta'
-    };
-    const methodColors: Record<string, string> = {
-      'PIX': '#10b981',
-      'CREDIT_CARD': '#3b82f6',
-      'BOLETO': '#f59e0b',
-      'DEBIT_ACCOUNT': '#8b5cf6'
-    };
-    return charts.paymentMethods.map(item => ({
-      name: methodLabels[item.method] || item.method,
-      value: item.count,
-      color: methodColors[item.method] || '#6b7280',
-      receita: item.revenueCents / 100
-    }));
-  }, [charts?.paymentMethods]);
 
   if (isLoading) {
     return (
@@ -261,55 +203,6 @@ function Home() {
       <TitlePage>Dashboard</TitlePage>
 
       <DashboardGrid>
-        {/* Seção de Metas */}
-        <GoalsSection>
-          <GoalsSectionHeader>
-            <GoalsSectionTitle>
-              <FaBullseye /> Metas Mensais
-            </GoalsSectionTitle>
-            <AddGoalButton onClick={handleOpenCreateModal} disabled={loadingGoals}>
-              <FaPlus /> Definir Meta
-            </AddGoalButton>
-          </GoalsSectionHeader>
-
-          {goals.length > 0 ? (
-            <GoalsList>
-              {goals.map(goal => (
-                <GoalCard key={goal.id}>
-                  <GoalCardHeader>
-                    <GoalPeriod>{monthNames[goal.month - 1]}/{goal.year}</GoalPeriod>
-                    <GoalActions>
-                      <GoalActionButton variant="edit" onClick={() => handleOpenEditModal(goal)} title="Editar">
-                        <FaEdit />
-                      </GoalActionButton>
-                      <GoalActionButton variant="delete" onClick={() => handleDelete(goal)} title="Excluir">
-                        <FaTrash />
-                      </GoalActionButton>
-                    </GoalActions>
-                  </GoalCardHeader>
-                  <GoalInfo>
-                    <GoalInfoItem>
-                      <GoalInfoLabel>Meta de Receita</GoalInfoLabel>
-                      <GoalInfoValue>{formatCurrency(goal.revenueCents)}</GoalInfoValue>
-                    </GoalInfoItem>
-                    {goal.membersCount && (
-                      <GoalInfoItem>
-                        <GoalInfoLabel>Meta de Membros</GoalInfoLabel>
-                        <GoalInfoValue>{goal.membersCount}</GoalInfoValue>
-                      </GoalInfoItem>
-                    )}
-                  </GoalInfo>
-                </GoalCard>
-              ))}
-            </GoalsList>
-          ) : (
-            <EmptyState>
-              <FaBullseye />
-              <p>Nenhuma meta definida. Clique em "Definir Meta" para começar.</p>
-            </EmptyState>
-          )}
-        </GoalsSection>
-
         {/* 4 Cards de Métricas */}
         <MetricsGrid>
           <MetricCard>
@@ -332,12 +225,12 @@ function Home() {
             </MetricValue>
           </MetricCard>
 
-          <MetricCard>
-            <MetricIcon color="#8b5cf6">
+          <MetricCard $dark>
+            <MetricIcon color="#8b5cf6" $dark>
               <FaUsers />
             </MetricIcon>
-            <MetricLabel>Assinaturas Ativas</MetricLabel>
-            <MetricValue>{summary?.activeSubscriptions || 0}</MetricValue>
+            <MetricLabel $dark>Assinaturas Ativas</MetricLabel>
+            <MetricValue $dark>{summary?.activeSubscriptions || 0}</MetricValue>
           </MetricCard>
 
           <MetricCard>
@@ -349,133 +242,117 @@ function Home() {
           </MetricCard>
         </MetricsGrid>
 
-        {/* Card de Meta (se existir) */}
-        {currentGoal && summary && (
-          <MetricsGrid>
-            <MetricCard>
-              <MetricIcon color="#f59e0b">
-                <FaBullseye />
-              </MetricIcon>
-              <MetricLabel>Meta de Receita</MetricLabel>
-              <MetricValue>{formatCurrency(currentGoal.revenueCents)}</MetricValue>
-            </MetricCard>
-
-            <MetricCard>
-              <MetricIcon color={summary.totalRevenueCents >= currentGoal.revenueCents ? "#10b981" : "#f59e0b"}>
-                <FaChartLine />
-              </MetricIcon>
-              <MetricLabel>Progresso da Meta</MetricLabel>
-              <MetricValue>
-                {formatPercent(currentGoal.revenueCents > 0
-                  ? (summary.totalRevenueCents / currentGoal.revenueCents) * 100
-                  : 0)}
-              </MetricValue>
-            </MetricCard>
-
-            {currentGoal.membersCount && (
-              <>
-                <MetricCard>
-                  <MetricIcon color="#8b5cf6">
-                    <FaUsers />
-                  </MetricIcon>
-                  <MetricLabel>Meta de Membros</MetricLabel>
-                  <MetricValue>{currentGoal.membersCount}</MetricValue>
-                </MetricCard>
-
-                <MetricCard>
-                  <MetricIcon color={summary.activeSubscriptions >= currentGoal.membersCount ? "#10b981" : "#f59e0b"}>
-                    <FaUsers />
-                  </MetricIcon>
-                  <MetricLabel>Progresso Membros</MetricLabel>
-                  <MetricValue>
-                    {formatPercent(currentGoal.membersCount > 0
-                      ? (summary.activeSubscriptions / currentGoal.membersCount) * 100
-                      : 0)}
-                  </MetricValue>
-                </MetricCard>
-              </>
-            )}
-          </MetricsGrid>
-        )}
-
         {/* Gráfico de Receita Mensal + Gráfico de Pizza */}
         <ChartsGrid>
           <ChartCard>
-            <ChartTitle>Receita Mensal</ChartTitle>
+            <ChartHeader>
+              <ChartTitle>Receita Mensal</ChartTitle>
+              <ChartSubtitleText>últimos 12 meses</ChartSubtitleText>
+            </ChartHeader>
             <ResponsiveContainer width="100%" height={300}>
-              <LineChart data={receitaMensalData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="mes" stroke="#888" />
-                <YAxis stroke="#888" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number | undefined) => value ? [`R$ ${value.toLocaleString('pt-BR')}`, ''] : ['', '']}
+              <BarChart data={receitaMensalData} barSize={36}>
+                <CartesianGrid strokeDasharray={tokens.grid.strokeDasharray} stroke={tokens.grid.stroke} vertical={tokens.grid.vertical} />
+                <XAxis
+                  dataKey="mes"
+                  stroke={tokens.axes.stroke}
+                  tick={{ fontSize: tokens.axes.fontSize }}
+                  tickLine={tokens.axes.tickLine}
+                  axisLine={tokens.axes.axisLine}
                 />
-                <Line type="monotone" dataKey="receita" stroke="#8b5cf6" strokeWidth={3} />
-              </LineChart>
+                <YAxis
+                  stroke={tokens.axes.stroke}
+                  tick={{ fontSize: tokens.axes.fontSize }}
+                  tickLine={tokens.axes.tickLine}
+                  axisLine={tokens.axes.axisLine}
+                  tickFormatter={formatYAxisCurrency}
+                  width={85}
+                />
+                <Tooltip
+                  {...tokens.tooltip}
+                  formatter={(value) => [`R$ ${Number(value).toLocaleString('pt-BR')}`, 'Receita']}
+                  cursor={{ fill: `${tokens.grid.stroke}60` }}
+                />
+                <Bar dataKey="receita" fill={tokens.colors.primary} radius={tokens.bar.radius} maxBarSize={tokens.bar.maxBarSize} />
+              </BarChart>
             </ResponsiveContainer>
           </ChartCard>
 
           <ChartCard>
-            <ChartTitle>Status de Pagamentos</ChartTitle>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={statusPagamentosData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name}: ${percent ? (percent * 100).toFixed(0) : 0}%`}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {statusPagamentosData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+            <ChartHeader>
+              <ChartTitle>Status de Pagamentos</ChartTitle>
+              {dominantStatus && (
+                <ChartSubtitleText>{dominantStatus.name} · {dominantStatus.percent}%</ChartSubtitleText>
+              )}
+            </ChartHeader>
+            <DonutChartWrapper>
+              <DonutChartArea>
+                <ResponsiveContainer width="100%" height={260}>
+                  <PieChart>
+                    <Pie
+                      data={statusPagamentosData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={65}
+                      outerRadius={100}
+                      paddingAngle={3}
+                      dataKey="value"
+                    >
+                      {statusPagamentosData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                      <Label
+                        content={(props: any) => {
+                          const { cx, cy } = props.viewBox ?? {};
+                          if (!cx || !cy || !dominantStatus) return null;
+                          return (
+                            <g>
+                              <text x={cx} y={cy - 8} textAnchor="middle" fill={appTheme.textSecondary} fontSize={12}>
+                                {dominantStatus.name}
+                              </text>
+                              <text x={cx} y={cy + 14} textAnchor="middle" fill={appTheme.text} fontSize={22} fontWeight={700}>
+                                {dominantStatus.percent}%
+                              </text>
+                            </g>
+                          );
+                        }}
+                        position="center"
+                      />
+                    </Pie>
+                    <Tooltip
+                      {...tokens.tooltip}
+                      formatter={(value, name) => [`${Number(value)} pagamentos`, name as string]}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </DonutChartArea>
+              <DonutLegendList>
+                {statusPagamentosData.map(entry => (
+                  <DonutLegendItem key={entry.name}>
+                    <DonutLegendBullet $color={entry.color} />
+                    <DonutLegendLabel>{entry.name}</DonutLegendLabel>
+                    <DonutLegendPercent>
+                      {totalPayments > 0 ? Math.round((entry.value / totalPayments) * 100) : 0}%
+                    </DonutLegendPercent>
+                  </DonutLegendItem>
+                ))}
+              </DonutLegendList>
+            </DonutChartWrapper>
           </ChartCard>
         </ChartsGrid>
-
-        {/* Comparativo Mensal (Receita vs Meta) */}
-        {currentGoal && (
-          <ChartsGrid>
-            <ChartCard>
-              <ChartTitle>Comparativo Mensal (Receita vs Meta)</ChartTitle>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={comparativoMensalData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                  <XAxis dataKey="mes" stroke="#888" />
-                  <YAxis stroke="#888" />
-                  <Tooltip
-                    contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                    formatter={(value: number | undefined) => value ? [`R$ ${value.toLocaleString('pt-BR')}`, ''] : ['', '']}
-                  />
-                  <Legend />
-                  <Bar dataKey="receita" fill="#10b981" name="Receita" />
-                  <Bar dataKey="meta" fill="#6b7280" name="Meta" />
-                </BarChart>
-              </ResponsiveContainer>
-            </ChartCard>
-          </ChartsGrid>
-        )}
 
         {/* Membros por Plano */}
         {membrosPorPlanoData.length > 0 && (
           <ChartCard>
-            <ChartTitle>Membros por Plano</ChartTitle>
+            <ChartHeader>
+              <ChartTitle>Membros por Plano</ChartTitle>
+            </ChartHeader>
             <ResponsiveContainer width="100%" height={300}>
               <BarChart data={membrosPorPlanoData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="nome" stroke="#888" />
-                <YAxis stroke="#888" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                />
-                <Bar dataKey="membros" fill="#8b5cf6" />
+                <CartesianGrid strokeDasharray={tokens.grid.strokeDasharray} stroke={tokens.grid.stroke} vertical={tokens.grid.vertical} />
+                <XAxis dataKey="nome" stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} />
+                <YAxis stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} />
+                <Tooltip {...tokens.tooltip} formatter={(value) => [`${Number(value)} membros`, 'Total']} />
+                <Bar dataKey="membros" fill={tokens.colors.primary} radius={tokens.bar.radius} maxBarSize={tokens.bar.maxBarSize} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -484,19 +361,20 @@ function Home() {
         {/* Crescimento de Membros */}
         {crescimentoMembrosData.length > 0 && (
           <ChartCard>
-            <ChartTitle>Crescimento de Membros ao Longo do Tempo</ChartTitle>
+            <ChartHeader>
+              <ChartTitle>Crescimento de Membros</ChartTitle>
+              <ChartSubtitleText>evolução mensal</ChartSubtitleText>
+            </ChartHeader>
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={crescimentoMembrosData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="mes" stroke="#888" />
-                <YAxis stroke="#888" />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                />
-                <Legend />
-                <Area type="monotone" dataKey="total" stroke="#3b82f6" fill="#3b82f620" name="Total Ativos" />
-                <Area type="monotone" dataKey="novos" stroke="#10b981" fill="#10b98120" name="Novos" />
-                <Area type="monotone" dataKey="cancelados" stroke="#ef4444" fill="#ef444420" name="Cancelados" />
+                <CartesianGrid strokeDasharray={tokens.grid.strokeDasharray} stroke={tokens.grid.stroke} vertical={tokens.grid.vertical} />
+                <XAxis dataKey="mes" stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} />
+                <YAxis stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} />
+                <Tooltip {...tokens.tooltip} />
+                <Legend wrapperStyle={{ fontSize: '12px', paddingTop: '12px' }} />
+                <Area type="monotone" dataKey="total" stroke={tokens.colors.primary} strokeWidth={tokens.area.strokeWidth} fill={`${tokens.colors.primary}18`} name="Total Ativos" />
+                <Area type="monotone" dataKey="novos" stroke={tokens.colors.success} strokeWidth={tokens.area.strokeWidth} fill={`${tokens.colors.success}18`} name="Novos" />
+                <Area type="monotone" dataKey="cancelados" stroke={tokens.colors.error} strokeWidth={tokens.area.strokeWidth} fill={`${tokens.colors.error}18`} name="Cancelados" />
               </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -505,21 +383,24 @@ function Home() {
         {/* Taxa de Inadimplência ao Longo do Tempo */}
         {inadimplenciaData.length > 0 && (
           <ChartCard>
-            <ChartTitle>Taxa de Inadimplência ao Longo do Tempo</ChartTitle>
+            <ChartHeader>
+              <ChartTitle>Taxa de Inadimplência</ChartTitle>
+              <ChartSubtitleText>% mensal</ChartSubtitleText>
+            </ChartHeader>
             <ResponsiveContainer width="100%" height={300}>
               <LineChart data={inadimplenciaData}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                <XAxis dataKey="mes" stroke="#888" />
-                <YAxis stroke="#888" unit="%" />
+                <CartesianGrid strokeDasharray={tokens.grid.strokeDasharray} stroke={tokens.grid.stroke} vertical={tokens.grid.vertical} />
+                <XAxis dataKey="mes" stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} />
+                <YAxis stroke={tokens.axes.stroke} tick={{ fontSize: tokens.axes.fontSize }} tickLine={tokens.axes.tickLine} axisLine={tokens.axes.axisLine} unit="%" />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number, name: string) => {
-                    if (name === 'taxa') return [`${value.toFixed(1)}%`, 'Taxa'];
-                    return [value, name === 'atrasados' ? 'Atrasados' : 'Total'];
+                  {...tokens.tooltip}
+                  formatter={(value, name) => {
+                    const v = Number(value);
+                    if (name === 'taxa') return [`${v.toFixed(1)}%`, 'Taxa'];
+                    return [v, name === 'atrasados' ? 'Atrasados' : 'Total'];
                   }}
                 />
-                <Legend />
-                <Line type="monotone" dataKey="taxa" stroke="#ef4444" strokeWidth={3} name="Taxa %" />
+                <Line type="monotone" dataKey="taxa" stroke={tokens.colors.error} strokeWidth={tokens.line.strokeWidth} dot={tokens.line.dot} name="Taxa %" />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -528,112 +409,71 @@ function Home() {
         {/* Métodos de Pagamento */}
         {metodosPagamentoData.length > 0 && (
           <ChartCard>
-            <ChartTitle>Distribuição por Método de Pagamento</ChartTitle>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={metodosPagamentoData}
-                  cx="50%"
-                  cy="50%"
-                  labelLine={false}
-                  label={({ name, percent }) => `${name}: ${percent ? (percent * 100).toFixed(0) : 0}%`}
-                  outerRadius={100}
-                  fill="#8884d8"
-                  dataKey="value"
-                >
-                  {metodosPagamentoData.map((entry, index) => (
-                    <Cell key={`cell-${index}`} fill={entry.color} />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                  formatter={(value: number, name: string, props: any) => {
-                    const data = props.payload;
-                    return [`${value} membros (R$ ${data.receita.toLocaleString('pt-BR')})`, data.name];
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
+            <ChartHeader>
+              <ChartTitle>Métodos de Pagamento</ChartTitle>
+              {dominantMethod && (
+                <ChartSubtitleText>{dominantMethod.name} · {dominantMethod.percent}%</ChartSubtitleText>
+              )}
+            </ChartHeader>
+            <DonutChartWrapper>
+              <DonutChartArea>
+                <ResponsiveContainer width="100%" height={260}>
+                  <PieChart>
+                    <Pie
+                      data={metodosPagamentoData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={65}
+                      outerRadius={100}
+                      paddingAngle={3}
+                      dataKey="value"
+                    >
+                      {metodosPagamentoData.map((entry, index) => (
+                        <Cell key={`cell-method-${index}`} fill={entry.color} />
+                      ))}
+                      <Label
+                        content={(props: any) => {
+                          const { cx, cy } = props.viewBox ?? {};
+                          if (!cx || !cy || !dominantMethod) return null;
+                          return (
+                            <g>
+                              <text x={cx} y={cy - 8} textAnchor="middle" fill={appTheme.textSecondary} fontSize={12}>
+                                {dominantMethod.name}
+                              </text>
+                              <text x={cx} y={cy + 14} textAnchor="middle" fill={appTheme.text} fontSize={22} fontWeight={700}>
+                                {dominantMethod.percent}%
+                              </text>
+                            </g>
+                          );
+                        }}
+                        position="center"
+                      />
+                    </Pie>
+                    <Tooltip
+                      {...tokens.tooltip}
+                      formatter={(value, _name, props: any) => {
+                        const data = props.payload;
+                        return [`${Number(value)} membros (R$ ${data.receita.toLocaleString('pt-BR')})`, data.name];
+                      }}
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              </DonutChartArea>
+              <DonutLegendList>
+                {metodosPagamentoData.map(entry => (
+                  <DonutLegendItem key={entry.name}>
+                    <DonutLegendBullet $color={entry.color} />
+                    <DonutLegendLabel>{entry.name}</DonutLegendLabel>
+                    <DonutLegendPercent>
+                      {totalMethods > 0 ? Math.round((entry.value / totalMethods) * 100) : 0}%
+                    </DonutLegendPercent>
+                  </DonutLegendItem>
+                ))}
+              </DonutLegendList>
+            </DonutChartWrapper>
           </ChartCard>
         )}
       </DashboardGrid>
-
-      {/* Modal de Criar/Editar Meta */}
-      {isModalOpen && (
-        <ModalOverlay onClick={handleCloseModal}>
-          <ModalContent onClick={e => e.stopPropagation()}>
-            <ModalHeader>
-              <ModalTitle>{editingGoal ? 'Editar Meta' : 'Definir Nova Meta'}</ModalTitle>
-              <ModalCloseButton onClick={handleCloseModal}>
-                <FaTimes />
-              </ModalCloseButton>
-            </ModalHeader>
-
-            <ModalForm onSubmit={handleSubmit}>
-              <FormRow>
-                <FormGroup>
-                  <FormLabel>Ano</FormLabel>
-                  <FormSelect
-                    value={formYear}
-                    onChange={e => setFormYear(parseInt(e.target.value))}
-                    disabled={!!editingGoal}
-                  >
-                    {[new Date().getFullYear() - 1, new Date().getFullYear(), new Date().getFullYear() + 1].map(year => (
-                      <option key={year} value={year}>{year}</option>
-                    ))}
-                  </FormSelect>
-                </FormGroup>
-
-                <FormGroup>
-                  <FormLabel>Mês</FormLabel>
-                  <FormSelect
-                    value={formMonth}
-                    onChange={e => setFormMonth(parseInt(e.target.value))}
-                    disabled={!!editingGoal}
-                  >
-                    {monthNames.map((name, index) => (
-                      <option key={index + 1} value={index + 1}>{name}</option>
-                    ))}
-                  </FormSelect>
-                </FormGroup>
-              </FormRow>
-
-              <FormGroup>
-                <FormLabel>Meta de Receita (R$)</FormLabel>
-                <FormInput
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  placeholder="Ex: 10000.00"
-                  value={formRevenue}
-                  onChange={e => setFormRevenue(e.target.value)}
-                  required
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <FormLabel>Meta de Membros (opcional)</FormLabel>
-                <FormInput
-                  type="number"
-                  min="0"
-                  placeholder="Ex: 100"
-                  value={formMembers}
-                  onChange={e => setFormMembers(e.target.value)}
-                />
-              </FormGroup>
-
-              <ModalActions>
-                <ModalButton type="button" variant="secondary" onClick={handleCloseModal}>
-                  Cancelar
-                </ModalButton>
-                <ModalButton type="submit" variant="primary" disabled={isSaving || !formRevenue}>
-                  {isSaving ? 'Salvando...' : (editingGoal ? 'Salvar Alterações' : 'Criar Meta')}
-                </ModalButton>
-              </ModalActions>
-            </ModalForm>
-          </ModalContent>
-        </ModalOverlay>
-      )}
     </MainContent>
   );
 }

@@ -25,7 +25,7 @@ export const StatCard = styled.div`
   }
 `;
 
-export const StatIcon = styled.div<{ bgColor?: string }>`
+export const StatIcon = styled.div<{ $bgColor?: string }>`
   width: 64px;
   height: 64px;
   border-radius: 16px;
@@ -34,9 +34,9 @@ export const StatIcon = styled.div<{ bgColor?: string }>`
   justify-content: center;
   font-size: 28px;
   margin-bottom: 20px;
-  background: ${({ bgColor }) => bgColor || 'linear-gradient(135deg, #6b5cff 0%, #9f5cff 100%)'};
-  box-shadow: 0 4px 12px ${({ bgColor }) => 
-    bgColor ? `${bgColor}40` : 'rgba(107, 92, 255, 0.25)'};
+  background: ${({ $bgColor }) => $bgColor || 'linear-gradient(135deg, #6b5cff 0%, #9f5cff 100%)'};
+  box-shadow: 0 4px 12px ${({ $bgColor }) =>
+    $bgColor ? `${$bgColor}40` : 'rgba(107, 92, 255, 0.25)'};
 `;
 
 export const StatValue = styled.div`
@@ -57,9 +57,9 @@ export const StatLabel = styled.div`
 // 2️⃣ CARD PADRÃO (Cards Simples)
 // ========================================
 
-export const Card = styled.div<{ padding?: string }>`
+export const Card = styled.div<{ $padding?: string }>`
   background: black;
-  padding: ${({ padding }) => padding || '24px'};
+  padding: ${({ $padding }) => $padding || '24px'};
   border-radius: 16px;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
@@ -94,34 +94,34 @@ export const CardContent = styled.div`
 // 3️⃣ CARD COM AÇÃO (Cards Interativos)
 // ========================================
 
-export const ActionCard = styled.div<{ isActive?: boolean }>`
-  background: ${({ isActive }) => 
-    isActive 
-      ? 'linear-gradient(135deg, #6b5cff 0%, #9f5cff 100%)' 
+export const ActionCard = styled.div<{ $isActive?: boolean }>`
+  background: ${({ $isActive }) =>
+    $isActive
+      ? 'linear-gradient(135deg, #6b5cff 0%, #9f5cff 100%)'
       : '#ffffff'};
   padding: 20px 24px;
   border-radius: 16px;
-  border: 2px solid ${({ isActive }) => 
-    isActive ? 'transparent' : '#e2e8f0'};
-  box-shadow: ${({ isActive }) => 
-    isActive 
-      ? '0 8px 24px rgba(107, 92, 255, 0.3)' 
+  border: 2px solid ${({ $isActive }) =>
+    $isActive ? 'transparent' : '#e2e8f0'};
+  box-shadow: ${({ $isActive }) =>
+    $isActive
+      ? '0 8px 24px rgba(107, 92, 255, 0.3)'
       : '0 2px 8px rgba(0, 0, 0, 0.08)'};
   cursor: pointer;
   transition: all 0.3s ease;
 
   &:hover {
     transform: translateY(-2px);
-    border-color: ${({ isActive }) => 
-      isActive ? 'transparent' : '#6b5cff'};
-    box-shadow: ${({ isActive }) => 
-      isActive 
-        ? '0 12px 32px rgba(107, 92, 255, 0.4)' 
+    border-color: ${({ $isActive }) =>
+      $isActive ? 'transparent' : '#6b5cff'};
+    box-shadow: ${({ $isActive }) =>
+      $isActive
+        ? '0 12px 32px rgba(107, 92, 255, 0.4)'
         : '0 4px 16px rgba(107, 92, 255, 0.2)'};
   }
 `;
 
-export const ActionCardIcon = styled.div<{ isActive?: boolean }>`
+export const ActionCardIcon = styled.div<{ $isActive?: boolean }>`
   width: 48px;
   height: 48px;
   border-radius: 12px;
@@ -130,23 +130,23 @@ export const ActionCardIcon = styled.div<{ isActive?: boolean }>`
   justify-content: center;
   font-size: 24px;
   margin-bottom: 12px;
-  background: ${({ isActive }) => 
-    isActive 
-      ? 'rgba(255, 255, 255, 0.2)' 
+  background: ${({ $isActive }) =>
+    $isActive
+      ? 'rgba(255, 255, 255, 0.2)'
       : 'rgba(107, 92, 255, 0.1)'};
 `;
 
-export const ActionCardTitle = styled.h4<{ isActive?: boolean }>`
+export const ActionCardTitle = styled.h4<{ $isActive?: boolean }>`
   font-size: 18px;
   font-weight: bold;
-  color: ${({ isActive }) => isActive ? '#ffffff' : '#1e293b'};
+  color: ${({ $isActive }) => $isActive ? '#ffffff' : '#1e293b'};
   margin: 0 0 8px 0;
 `;
 
-export const ActionCardDescription = styled.p<{ isActive?: boolean }>`
+export const ActionCardDescription = styled.p<{ $isActive?: boolean }>`
   font-size: 14px;
-  color: ${({ isActive }) => 
-    isActive ? 'rgba(255, 255, 255, 0.9)' : '#64748b'};
+  color: ${({ $isActive }) =>
+    $isActive ? 'rgba(255, 255, 255, 0.9)' : '#64748b'};
   margin: 0;
   line-height: 1.5;
 `;
@@ -155,10 +155,10 @@ export const ActionCardDescription = styled.p<{ isActive?: boolean }>`
 // 🎨 UTILITÁRIOS
 // ========================================
 
-export const Grid = styled.div<{ columns?: number; gap?: string }>`
+export const Grid = styled.div<{ $columns?: number; $gap?: string }>`
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: ${({ gap }) => gap || '20px'};
+  gap: ${({ $gap }) => $gap || '20px'};
 `;
 
 export const Divider = styled.hr`
@@ -167,16 +167,16 @@ export const Divider = styled.hr`
   margin: 24px 0;
 `;
 
-export const Badge = styled.span<{ variant?: 'success' | 'warning' | 'error' | 'info' }>`
+export const Badge = styled.span<{ $variant?: 'success' | 'warning' | 'error' | 'info' }>`
   display: inline-flex;
   align-items: center;
   padding: 4px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  
-  ${({ variant }) => {
-    switch (variant) {
+
+  ${({ $variant }) => {
+    switch ($variant) {
       case 'success':
         return `
           background: #d1fae5;
@@ -328,15 +328,15 @@ export const PlanCardTitle = styled.h3`
   font-family: 'Poppins', sans-serif;
 `;
 
-export const PlanCardBadge = styled.span<{ ativo: boolean }>`
+export const PlanCardBadge = styled.span<{ $ativo: boolean }>`
   display: inline-flex;
   align-items: center;
   padding: 6px 12px;
   border-radius: 12px;
   font-size: 12px;
   font-weight: 600;
-  background: ${({ ativo }) => ativo ? '#d1fae5' : '#fee2e2'};
-  color: ${({ ativo }) => ativo ? '#065f46' : '#991b1b'};
+  background: ${({ $ativo }) => $ativo ? '#d1fae5' : '#fee2e2'};
+  color: ${({ $ativo }) => $ativo ? '#065f46' : '#991b1b'};
 `;
 
 export const PlanCardPrice = styled.div`

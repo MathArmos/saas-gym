@@ -32,22 +32,21 @@ import {
   FormLabel,
   FormInput,
   ErrorMessage,
-  Button,
-  ActionButton,
-  ActionsContainer
+  Button
 } from '../../uikit';
 import { ConfirmModal } from '../../Components/Modals/ConfirmModal';
 import { validarCampoObrigatorio, validarValorPositivo } from '../../utils/validations';
 
 interface Plano {
-  id: string;
+  id?: string;         // Opcional - gerado pelo backend
   nome: string;
   descricao: string;
   valorCentavos: string;
   intervalo: string;
   diasTeste: string;
-  ativo: string;
+  ativo?: string;      // Opcional - gerado pelo backend
   categoria: string;
+  modalityId?: string; // Opcional - usado internamente
 }
 
 const Plan: React.FC = () => {
@@ -64,7 +63,6 @@ const Plan: React.FC = () => {
     valorCentavos: '',
     intervalo: '',
     diasTeste: '',
-    ativo: 'true',
     categoria: ''
   });
   
@@ -119,7 +117,6 @@ const Plan: React.FC = () => {
       valorCentavos: '',
       intervalo: '',
       diasTeste: '',
-      ativo: 'true',
       categoria: ''
     });
     setErrors({});
@@ -229,7 +226,7 @@ const Plan: React.FC = () => {
                   <PlanCardHeader>
                     <PlanCardTitle>{plano.nome}</PlanCardTitle>
                     <div style={{ display: 'flex', gap: '8px', alignItems: 'center', flexShrink: 0 }}>
-                      <PlanCardBadge ativo={plano.ativo === 'true'}>
+                      <PlanCardBadge $ativo={plano.ativo === 'true'}>
                         {plano.ativo === 'true' ? 'Ativo' : 'Inativo'}
                       </PlanCardBadge>
                       <button
@@ -298,7 +295,7 @@ const Plan: React.FC = () => {
             <GerenciarPlanos onSalvar={handleAdicionarPlano} />
           </ButtonContainer>
 
-          <PopupOverlay isOpen={isEditModalOpen} onClick={() => setIsEditModalOpen(false)}>
+          <PopupOverlay $isOpen={isEditModalOpen} onClick={() => setIsEditModalOpen(false)}>
             <PopupContainer onClick={(e) => e.stopPropagation()}>
               <PopupHeader>
                 <h2 style={{ color: '#000', margin: 0 }}>Editar Plano</h2>
@@ -309,7 +306,7 @@ const Plan: React.FC = () => {
                   <FormInput
                     value={formData.nome}
                     onChange={(e) => handleInputChange('nome', e.target.value)}
-                    hasError={!!errors.nome}
+                    $hasError={!!errors.nome}
                   />
                   {errors.nome && <ErrorMessage>{errors.nome}</ErrorMessage>}
                 </FormField>
@@ -328,7 +325,7 @@ const Plan: React.FC = () => {
                     value={formData.valorCentavos}
                     onChange={(e) => handleInputChange('valorCentavos', e.target.value.replace(/\D/g, ''))}
                     placeholder="9900 (equivale a R$ 99,00)"
-                    hasError={!!errors.valorCentavos}
+                    $hasError={!!errors.valorCentavos}
                   />
                   {errors.valorCentavos && <ErrorMessage>{errors.valorCentavos}</ErrorMessage>}
                 </FormField>
@@ -339,7 +336,7 @@ const Plan: React.FC = () => {
                     value={formData.intervalo}
                     onChange={(e) => handleInputChange('intervalo', e.target.value)}
                     placeholder="Mensal, Semestral, Anual"
-                    hasError={!!errors.intervalo}
+                    $hasError={!!errors.intervalo}
                   />
                   {errors.intervalo && <ErrorMessage>{errors.intervalo}</ErrorMessage>}
                 </FormField>
@@ -377,13 +374,13 @@ const Plan: React.FC = () => {
                     value={formData.categoria}
                     onChange={(e) => handleInputChange('categoria', e.target.value)}
                     placeholder="Musculação, Luta..."
-                    hasError={!!errors.categoria}
+                    $hasError={!!errors.categoria}
                   />
                   {errors.categoria && <ErrorMessage>{errors.categoria}</ErrorMessage>}
                 </FormField>
               </PopupBody>
               <PopupFooter>
-                <Button variant="secondary" onClick={() => {
+                <Button $variant="secondary" onClick={() => {
                   setIsEditModalOpen(false);
                   setPlanoEditando(null);
                   resetForm();

@@ -16,6 +16,7 @@ import {
 
 import Layout from "./Components/Layout";
 import ProtectedRoute from './Components/ProtectedRoute';
+import { ErrorBoundary } from './Components/ErrorBoundary';
 
 const Login = lazy(() => import("./Pages/Login"));
 const Plan = lazy(() => import("./Pages/Plan"));
@@ -62,7 +63,9 @@ createRoot(document.getElementById('root') as HTMLElement).render(
             <AuthProvider>
                 <TenantProvider>
                     <DataProvider>
-                        <RouterProvider router={router} />
+                        <ErrorBoundary>
+                            <RouterProvider router={router} />
+                        </ErrorBoundary>
                         <ToastContainer
                             position="top-right"
                             autoClose={3000}

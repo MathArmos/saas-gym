@@ -1,4 +1,5 @@
-import React, { createContext, useState, useContext, useEffect, useCallback, ReactNode } from 'react';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
+import type { ReactNode } from 'react';
 import type { Plan as BackendPlan, CreatePlanData, Modality } from '../axios';
 import {
   getPlanos as apiGetPlanos,
@@ -105,7 +106,7 @@ interface DataContextType {
   deletePlano: (id: string) => Promise<void>;
 }
 
-const DataContext = createContext<DataContextType | undefined>(undefined);
+export const DataContext = createContext<DataContextType | undefined>(undefined);
 
 // Função para mapear plano do backend para frontend
 const mapBackendToFrontend = (backendPlan: BackendPlan, modalities: Modality[]): Plano => {
@@ -152,6 +153,15 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const { isAuthenticated } = useAuth();
   const { currentTenant, hasTenantSelected } = useTenant();
 
+  // Limpa dados quando não há tenant selecionado
+  const clearData = useCallback(() => {
+    setPlanos([]);
+    setMembros([]);
+    setPagamentos([]);
+    setTreinadores([]);
+    setModalities([]);
+  }, []);
+
   // Carrega dados apenas se autenticado E tenant selecionado
   useEffect(() => {
     if (isAuthenticated && hasTenantSelected) {
@@ -163,16 +173,7 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     } else {
       setLoading(false);
     }
-  }, [isAuthenticated, hasTenantSelected, currentTenant?.id]);
-
-  // Limpa dados quando não há tenant selecionado
-  const clearData = useCallback(() => {
-    setPlanos([]);
-    setMembros([]);
-    setPagamentos([]);
-    setTreinadores([]);
-    setModalities([]);
-  }, []);
+  }, [isAuthenticated, hasTenantSelected, currentTenant?.id, clearData]);
 
   const loadInitialData = async () => {
     try {
@@ -282,9 +283,10 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
 
   // Adiciona plano (cache híbrido)
   const addPlano = async (plano: Plano) => {
+    const tempId = `temp-${Date.now()}`;
     try {
-      // 1. Atualiza cache local (rápido)
-      setPlanos(prev => [...prev, plano]);
+      // 1. Atualiza cache local com id temporário (para evitar warning de key prop)
+      setPlanos(prev => [...prev, { ...plano, id: tempId }]);
 
       // 2. Mapeia para formato do backend e salva
       const backendData = mapFrontendToBackend(plano, modalities);
@@ -361,12 +363,4 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
       {children}
     </DataContext.Provider>
   );
-};
-
-export const useData = () => {
-  const context = useContext(DataContext);
-  if (!context) {
-    throw new Error('useData deve ser usado dentro de DataProvider');
-  }
-  return context;
 };

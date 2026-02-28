@@ -60,7 +60,7 @@ export const HistoricoModal: React.FC<HistoricoModalProps> = ({
   };
 
   return (
-    <PopupOverlay isOpen={isOpen} onClick={onClose}>
+    <PopupOverlay $isOpen={isOpen} onClick={onClose}>
       <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <PopupTitle>Histórico - {nomeMembro}</PopupTitle>

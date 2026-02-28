@@ -65,7 +65,7 @@ export const DetalhesModal: React.FC<DetalhesModalProps> = ({
   };
 
   return (
-    <PopupOverlay isOpen={isOpen} onClick={onClose}>
+    <PopupOverlay $isOpen={isOpen} onClick={onClose}>
       <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <PopupTitle>Detalhes do Pagamento</PopupTitle>
