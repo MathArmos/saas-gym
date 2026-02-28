@@ -193,7 +193,7 @@ export const getPlanos = async (): Promise<Plan[]> => {
 
 export const createPlano = async (data: CreatePlanData): Promise<Plan> => {
   const tenantId = getTenantId();
-  const response = await api.post('/tenant/plans', { ...data, tenantId });
+  const response = await api.post(`/tenant/plans?tenantId=${tenantId}`, data);
   return response.data;
 };
 
@@ -244,6 +244,101 @@ export interface CreateMemberPayload {
   remoteIp?: string;
 }
 
+// Membro bruto vindo da API
+interface BackendMemberRaw {
+  id: string;
+  serialCatraca?: string;
+  planId: string;
+  name: string;
+  cpf: string;
+  postalCode?: string;
+  address?: string;
+  addressNumber?: string;
+  birthDate?: string;
+  gender?: string;
+  phone: string;
+  email: string;
+  enrollmentDate?: string;
+  status: string;
+  paymentMethod?: string;
+}
+
+// Membro mapeado retornado por getMembros()
+export interface MappedMember {
+  id: string;
+  idTurnstile: string;
+  idPlan: string;
+  name: string;
+  cpf: string;
+  cep: string;
+  street: string;
+  number: string;
+  dataBirth: string;
+  gender: string;
+  phone: string;
+  email: string;
+  registrationDate: string;
+  status: string;
+  paymentMethod: string;
+}
+
+// Input de create (shape do formulário)
+export interface MemberCreateInput {
+  idTurnstile?: string;
+  idPlan: string;
+  name: string;
+  cpf: string;
+  dataBirth: string;
+  phone: string;
+  email: string;
+  paymentMethod: string;
+  gender?: string;
+  cep?: string;
+  street?: string;
+  number?: string;
+}
+
+// Input de update
+export interface MemberUpdateInput {
+  name?: string;
+  phone?: string;
+  email?: string;
+  idPlan?: string;
+  idTurnstile?: string;
+  gender?: string;
+  street?: string;
+  number?: string;
+  cep?: string;
+}
+
+// Pagamento bruto vindo da API
+interface BackendPaymentRaw {
+  id: string;
+  memberId: string;
+  amountCents: number;
+  dueDate: string;
+  paymentDate: string;
+  status: string;
+}
+
+export interface CreatePaymentInput {
+  memberId: string;
+  amountCents: number;
+  dueDate: string;
+  paymentMethod?: string;
+}
+
+export interface UpdatePaymentInput {
+  status: string;
+}
+
+// Treinador
+export interface Trainer {
+  id?: string;
+  name: string;
+  [key: string]: unknown;
+}
+
 // Mapeamento de status backend → frontend
 const mapStatusToFrontend = (status: string): string => {
   const map: Record<string, string> = {
@@ -278,11 +373,11 @@ const getClientIp = async (): Promise<string> => {
   }
 };
 
-export const getMembros = async (): Promise<any[]> => {
+export const getMembros = async (): Promise<MappedMember[]> => {
   const tenantId = getTenantId();
   if (!tenantId) return [];
   const response = await api.get(`/tenant/members?tenantId=${tenantId}`);
-  return response.data.map((m: any) => ({
+  return response.data.map((m: BackendMemberRaw) => ({
     id: m.id,
     idTurnstile: m.serialCatraca || '',
     idPlan: m.planId,
@@ -301,20 +396,20 @@ export const getMembros = async (): Promise<any[]> => {
   }));
 };
 
-export const createMembro = async (membro: any, creditCard?: CreditCardData): Promise<any> => {
+export const createMembro = async (membro: MemberCreateInput, creditCard?: CreditCardData): Promise<MappedMember> => {
   const tenantId = getTenantId();
   const paymentMethod = mapPaymentMethodToBackend(membro.paymentMethod);
 
   // Monta o payload apenas com campos que têm valor
-  const payload: any = {
+  const payload: CreateMemberPayload = {
     tenantId,
     name: membro.name,
     cpf: membro.cpf.replace(/\D/g, ''),
-    birthDate: membro.dataBirth, // Converte para objeto Date
+    birthDate: membro.dataBirth,
     phone: membro.phone.replace(/\D/g, ''),
     email: membro.email,
     planId: membro.idPlan,
-    paymentMethod: paymentMethod,
+    paymentMethod: paymentMethod as 'PIX' | 'CREDIT_CARD' | 'BOLETO',
   };
 
   // Adiciona campos opcionais apenas se tiverem valor válido
@@ -333,7 +428,7 @@ export const createMembro = async (membro: any, creditCard?: CreditCardData): Pr
     };
     const mappedGender = genderMap[membro.gender.toLowerCase()] || membro.gender.toUpperCase();
     if (['MALE', 'FEMALE', 'OTHER', 'PREFER_NOT_TO_SAY'].includes(mappedGender)) {
-      payload.gender = mappedGender;
+      payload.gender = mappedGender as 'MALE' | 'FEMALE' | 'OTHER';
     }
   }
   if (membro.street && membro.street.trim()) {
@@ -358,22 +453,22 @@ export const createMembro = async (membro: any, creditCard?: CreditCardData): Pr
   // Debug: Log do payload enviado
   console.log('📤 Payload enviado para criar membro:', JSON.stringify(payload, null, 2));
 
-  const response = await api.post('/tenant/members', payload);
+  const response = await api.post(`/tenant/members?tenantId=${tenantId}`, payload);
   return response.data;
 };
 
-export const updateMembro = async (id: string, membro: any): Promise<any> => {
+export const updateMembro = async (id: string, membro: MemberUpdateInput): Promise<MappedMember> => {
   const tenantId = getTenantId();
 
   // Monta payload apenas com campos permitidos pelo UpdateMemberSchema
-  const payload: any = {};
+  const payload: Partial<CreateMemberPayload> = {};
 
   if (membro.name) payload.name = membro.name;
   if (membro.phone) payload.phone = membro.phone.replace(/\D/g, '');
   if (membro.email) payload.email = membro.email;
   if (membro.idPlan) payload.planId = membro.idPlan;
   if (membro.idTurnstile) payload.serialCatraca = membro.idTurnstile;
-  if (membro.gender) payload.gender = membro.gender.toUpperCase();
+  if (membro.gender) payload.gender = membro.gender.toUpperCase() as 'MALE' | 'FEMALE' | 'OTHER';
   if (membro.street) payload.address = membro.street;
   if (membro.number) payload.addressNumber = membro.number;
   if (membro.cep) payload.postalCode = membro.cep.replace(/\D/g, '');
@@ -553,29 +648,92 @@ export const deleteGoal = async (id: string): Promise<void> => {
 };
 
 // ========================================
-// 💳 PAGAMENTOS (TODO: Implementar no backend)
+// 💳 PAGAMENTOS
 // ========================================
 
+// Converte status do backend para o padrão do front-end
+const mapPaymentStatus = (backendStatus: string): string => {
+  switch (backendStatus) {
+    case 'CONFIRMED':
+    case 'MANUAL':
+      return 'pago';
+    case 'PENDING':
+    case 'GATEWAY_PENDING':
+      return 'pendente';
+    case 'OVERDUE':
+    case 'GATEWAY_FAILED':
+      return 'atrasado';
+    case 'CANCELLED':
+    case 'REFUNDED':
+      return 'cancelado';
+    default:
+      return backendStatus.toLowerCase();
+  }
+};
+
 export const getPagamentos = async () => {
-  // TODO: Implementar quando backend estiver pronto
-  return [];
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  // Busca pagamentos e membros em paralelo para enriquecer o planId
+  const [paymentsRes, membersRes] = await Promise.all([
+    api.get(`/tenant/payments?tenantId=${tenantId}`),
+    api.get(`/tenant/members?tenantId=${tenantId}`),
+  ]);
+
+  const memberMap = new Map<string, BackendMemberRaw>(
+    membersRes.data.map((m: BackendMemberRaw): [string, BackendMemberRaw] => [m.id, m])
+  );
+
+  return paymentsRes.data.map((p: BackendPaymentRaw) => {
+    const member = memberMap.get(p.memberId);
+    return {
+      id: p.id,
+      idMembro: p.memberId,
+      idPlano: member?.planId ?? '',
+      valor: String(p.amountCents),
+      dataVencimento: p.dueDate,
+      dataPagamento: p.paymentDate ?? null,
+      status: mapPaymentStatus(p.status),
+      metodoPagamento: member?.paymentMethod ?? '',
+      historico: [],
+    };
+  });
 };
 
-export const createPagamento = async (pagamento: any) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('createPagamento: Backend não implementado ainda');
-  return pagamento;
+export const createPagamento = async (pagamento: CreatePaymentInput) => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  const idempotencyKey = `frontend-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  const response = await api.post(`/tenant/payments?tenantId=${tenantId}`, pagamento, {
+    headers: { 'x-idempotency-key': idempotencyKey },
+  });
+  return response.data;
 };
 
-export const updatePagamento = async (id: string, pagamento: any) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('updatePagamento: Backend não implementado ainda');
-  return pagamento;
+export const updatePagamento = async (id: string, pagamento: UpdatePaymentInput) => {
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  if (pagamento.status === 'pago') {
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    await api.patch(`/tenant/payments/${id}/mark-paid?tenantId=${tenantId}`, {
+      markedAsPaidBy: user.id,
+    });
+  } else if (pagamento.status === 'cancelado') {
+    await api.patch(`/tenant/payments/${id}/cancel?tenantId=${tenantId}`);
+  } else {
+    // Reenviar notificação — status não muda
+    await api.post(`/tenant/payments/${id}/resend-notification?tenantId=${tenantId}`);
+  }
 };
 
 export const deletePagamento = async (id: string) => {
-  // TODO: Implementar quando backend estiver pronto
-  console.warn('deletePagamento: Backend não implementado ainda');
+  const tenantId = getTenantId();
+  if (!tenantId) throw new Error('Tenant não selecionado');
+
+  await api.patch(`/tenant/payments/${id}/cancel?tenantId=${tenantId}`);
 };
 
 // ========================================
@@ -587,13 +745,13 @@ export const getTreinadores = async () => {
   return [];
 };
 
-export const createTreinador = async (treinador: any) => {
+export const createTreinador = async (treinador: Trainer) => {
   // TODO: Implementar quando backend estiver pronto
   console.warn('createTreinador: Backend não implementado ainda');
   return treinador;
 };
 
-export const updateTreinador = async (id: string, treinador: any) => {
+export const updateTreinador = async (id: string, treinador: Trainer) => {
   // TODO: Implementar quando backend estiver pronto
   console.warn('updateTreinador: Backend não implementado ainda');
   return treinador;
