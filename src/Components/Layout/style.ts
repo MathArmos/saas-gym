@@ -5,19 +5,27 @@ export const LayoutContainer = styled.div`
   width: 100%;
   height: 100vh;
   background-color: ${({ theme }) => theme.outerBg};
+  padding: 12px;
+  gap: 8px;
+`;
+
+export const ContentColumn = styled.div`
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow: hidden;
 `;
 
 export const ContentArea = styled.div`
   flex: 1;
   padding: 32px;
-  background-color: ${({theme}) => theme.outerBg};
+  background-color: ${({ theme }) => theme.outerBg};
   overflow-y: auto;
-  
-  /* Esconde a scrollbar mas mantém a funcionalidade */
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
-  
+
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   &::-webkit-scrollbar {
-    display: none; /* Chrome/Safari/Opera */
+    display: none;
   }
 `;

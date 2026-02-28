@@ -1,16 +1,19 @@
 import Sidebar from "../../Components/Sidebar";
+import Header from "../../Components/Header";
 import { Outlet } from "react-router-dom";
-import { LayoutContainer, ContentArea } from "./style";
-
+import { LayoutContainer, ContentColumn, ContentArea } from "./style";
 
 export default function Layout() {
   return (
     <LayoutContainer>
       <Sidebar />
 
-      <ContentArea>
-        <Outlet />
-      </ContentArea>
+      <ContentColumn>
+        <Header />
+        <ContentArea>
+          <Outlet />
+        </ContentArea>
+      </ContentColumn>
     </LayoutContainer>
   );
 }
