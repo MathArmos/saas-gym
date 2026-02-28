@@ -22,13 +22,13 @@ const SelectorWrapper = styled.div`
   position: relative;
 `;
 
-const CurrentTenantButton = styled.button<{ hasSelection: boolean }>`
+const CurrentTenantButton = styled.button<{ $hasSelection: boolean }>`
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 16px;
-  background: ${props => props.hasSelection ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f0f0f0'};
-  color: ${props => props.hasSelection ? '#fff' : '#666'};
+  background: ${props => props.$hasSelection ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f0f0f0'};
+  color: ${props => props.$hasSelection ? '#fff' : '#666'};
   border: none;
   border-radius: 8px;
   cursor: pointer;
@@ -74,35 +74,35 @@ const TenantList = styled.div`
   overflow-y: auto;
 `;
 
-const TenantCard = styled.button<{ isSelected: boolean; isActive: boolean }>`
+const TenantCard = styled.button<{ $isSelected: boolean; $isActive: boolean }>`
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 16px;
-  background: ${props => props.isSelected ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f8f9fa'};
-  color: ${props => props.isSelected ? '#fff' : '#333'};
-  border: 2px solid ${props => props.isSelected ? '#667eea' : 'transparent'};
+  background: ${props => props.$isSelected ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : '#f8f9fa'};
+  color: ${props => props.$isSelected ? '#fff' : '#333'};
+  border: 2px solid ${props => props.$isSelected ? '#667eea' : 'transparent'};
   border-radius: 10px;
-  cursor: ${props => props.isActive ? 'pointer' : 'not-allowed'};
-  opacity: ${props => props.isActive ? 1 : 0.5};
+  cursor: ${props => props.$isActive ? 'pointer' : 'not-allowed'};
+  opacity: ${props => props.$isActive ? 1 : 0.5};
   font-family: 'Poppins', sans-serif;
   text-align: left;
   transition: all 0.2s ease;
   width: 100%;
 
   &:hover {
-    ${props => props.isActive && !props.isSelected && `
+    ${props => props.$isActive && !props.$isSelected && `
       background: #e9ecef;
       border-color: #667eea;
     `}
   }
 `;
 
-const TenantCardIcon = styled.div<{ isSelected: boolean }>`
+const TenantCardIcon = styled.div<{ $isSelected: boolean }>`
   width: 48px;
   height: 48px;
   border-radius: 10px;
-  background: ${props => props.isSelected ? 'rgba(255,255,255,0.2)' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'};
+  background: ${props => props.$isSelected ? 'rgba(255,255,255,0.2)' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)'};
   display: flex;
   align-items: center;
   justify-content: center;
@@ -119,17 +119,17 @@ const TenantCardName = styled.div`
   margin-bottom: 4px;
 `;
 
-const TenantCardSlug = styled.div<{ isSelected: boolean }>`
+const TenantCardSlug = styled.div<{ $isSelected: boolean }>`
   font-size: 12px;
-  color: ${props => props.isSelected ? 'rgba(255,255,255,0.8)' : '#666'};
+  color: ${props => props.$isSelected ? 'rgba(255,255,255,0.8)' : '#666'};
 `;
 
-const TenantCardBadge = styled.span<{ isActive: boolean }>`
+const TenantCardBadge = styled.span<{ $isActive: boolean }>`
   padding: 4px 8px;
   border-radius: 12px;
   font-size: 11px;
   font-weight: 600;
-  background: ${props => props.isActive ? '#28a745' : '#dc3545'};
+  background: ${props => props.$isActive ? '#28a745' : '#dc3545'};
   color: #fff;
 `;
 
@@ -213,7 +213,7 @@ const TenantSelector: React.FC = () => {
   return (
     <SelectorWrapper>
       <CurrentTenantButton
-        hasSelection={!!currentTenant}
+        $hasSelection={!!currentTenant}
         onClick={() => setIsOpen(true)}
       >
         <TenantIcon>{currentTenant ? '🏢' : '🔍'}</TenantIcon>
@@ -223,8 +223,8 @@ const TenantSelector: React.FC = () => {
         <ChevronIcon>▼</ChevronIcon>
       </CurrentTenantButton>
 
-      <PopupOverlay isOpen={isOpen} onClick={() => setIsOpen(false)}>
-        <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
+      <PopupOverlay $isOpen={isOpen} onClick={() => setIsOpen(false)}>
+        <PopupContainer $size="medium" onClick={(e) => e.stopPropagation()}>
           <PopupHeader>
             <PopupTitle>Selecionar Academia</PopupTitle>
             <PopupCloseButton onClick={() => setIsOpen(false)}>
@@ -259,20 +259,20 @@ const TenantSelector: React.FC = () => {
                 {filteredTenants.map((tenant) => (
                   <TenantCard
                     key={tenant.id}
-                    isSelected={currentTenant?.id === tenant.id}
-                    isActive={tenant.isActive}
+                    $isSelected={currentTenant?.id === tenant.id}
+                    $isActive={tenant.isActive}
                     onClick={() => handleSelectTenant(tenant)}
                   >
-                    <TenantCardIcon isSelected={currentTenant?.id === tenant.id}>
+                    <TenantCardIcon $isSelected={currentTenant?.id === tenant.id}>
                       🏋️
                     </TenantCardIcon>
                     <TenantCardInfo>
                       <TenantCardName>{tenant.name}</TenantCardName>
-                      <TenantCardSlug isSelected={currentTenant?.id === tenant.id}>
+                      <TenantCardSlug $isSelected={currentTenant?.id === tenant.id}>
                         /{tenant.slug}
                       </TenantCardSlug>
                     </TenantCardInfo>
-                    <TenantCardBadge isActive={tenant.isActive}>
+                    <TenantCardBadge $isActive={tenant.isActive}>
                       {tenant.isActive ? 'Ativo' : 'Inativo'}
                     </TenantCardBadge>
                   </TenantCard>
@@ -283,7 +283,7 @@ const TenantSelector: React.FC = () => {
 
           {currentTenant && (
             <PopupFooter>
-              <Button variant="secondary" onClick={handleClearTenant}>
+              <Button $variant="secondary" onClick={handleClearTenant}>
                 Limpar Seleção
               </Button>
             </PopupFooter>

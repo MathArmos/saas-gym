@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import type { Tenant } from '../axios';
 import { getTenants, setTenantId as setTenantIdStorage, clearTenantId } from '../axios';
@@ -17,7 +17,7 @@ interface TenantContextType {
   refreshTenants: () => Promise<void>;
 }
 
-const TenantContext = createContext<TenantContextType | undefined>(undefined);
+export const TenantContext = createContext<TenantContextType | undefined>(undefined);
 
 export const TenantProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [tenants, setTenants] = useState<Tenant[]>([]);
@@ -123,12 +123,4 @@ export const TenantProvider: React.FC<{ children: ReactNode }> = ({ children }) 
       {children}
     </TenantContext.Provider>
   );
-};
-
-export const useTenant = () => {
-  const context = useContext(TenantContext);
-  if (!context) {
-    throw new Error('useTenant deve ser usado dentro de TenantProvider');
-  }
-  return context;
 };

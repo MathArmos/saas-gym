@@ -1,2 +1,8 @@
-// Re-export do hook do TenantContext para facilitar imports
-export { useTenant } from '../contexts/TenantContext';
+import { useContext } from 'react';
+import { TenantContext } from '../contexts/TenantContext';
+
+export const useTenant = () => {
+  const context = useContext(TenantContext);
+  if (!context) throw new Error('useTenant deve ser usado dentro de TenantProvider');
+  return context;
+};
