@@ -53,15 +53,14 @@ O front chama a API em `http://localhost:3000/api` (`src/axios.ts`). O seed da A
 
 ## Build e qualidade
 
-<!-- PENDENTE: atualizar se as correções da academia forem aprovadas -->
-- `npm run build` roda `tsc -b` antes do Vite e hoje falha com 34 erros de tipo. O bundle sai com `npx vite build`, que não checa tipos.
-- `npm run lint` roda o ESLint.
+- `npm run build` roda `tsc -b` e depois o Vite, e termina sem erros.
+- `npm run lint` roda o ESLint e acusa 16 erros, 12 deles das regras `react-hooks` e `react-refresh`.
 - O front-end não tem testes automatizados. Os testes do projeto estão na API.
 
 ## Status
 
 - Projeto independente, de 11/2025 a 03/2026, para uma academia. O cliente desistiu no meio do projeto, e o sistema nunca foi usado.
-- As telas de início, alunos, planos e pagamentos usam a API. Professores não tem back-end, e relatórios não foi implementado.
+- As telas de início, alunos, planos e pagamentos usam a API; no modal de edição de plano, o campo de status ainda não é enviado. Professores não tem back-end, e relatórios não foi implementado.
 - O login entra sempre como administrador da plataforma; o login de administrador da academia existe na API, mas não no front.
 - A academia, as pessoas e os dados deste repositório são fictícios.
 - Este repositório é uma cópia do repositório de trabalho, com o histórico filtrado: saíram o mock de dados (`db.json`) e o nome real da academia.
