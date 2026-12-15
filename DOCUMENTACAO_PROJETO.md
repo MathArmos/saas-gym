@@ -57,14 +57,11 @@ Sistema de gerenciamento completo para academias com foco em:
 - Poppins Font
 
 ### Backend
-- Axios 1.13.2
-- JSON Server (mock API - porta 3001)
+- Axios 1.13.2 (chama a API do `saas-gym-backend` em `http://localhost:3000/api`)
 
 ### Scripts
 ```bash
 npm run dev          # Vite (porta 5173)
-npm run server       # JSON Server (porta 3001)
-npm run dev:full     # Ambos simultaneamente
 ```
 
 ---
