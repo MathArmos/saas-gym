@@ -27,6 +27,9 @@ interface Plano {
   modalityId?: string; // ID real da modalidade no backend
 }
 
+// Plano ainda não salvo: o id e o status vêm do backend
+type NovoPlano = Omit<Plano, 'id' | 'ativo'> & Partial<Pick<Plano, 'id' | 'ativo'>>;
+
 // Mapeamento de intervalo frontend -> backend
 const intervalMapToBackend: Record<string, 'MONTHLY' | 'QUARTERLY' | 'SEMIANNUALLY' | 'YEARLY'> = {
   'Mensal': 'MONTHLY',
@@ -101,7 +104,7 @@ interface DataContextType {
   refreshPagamentos: () => Promise<void>;
   refreshTreinadores: () => Promise<void>;
   refreshModalities: () => Promise<void>;
-  addPlano: (plano: Plano) => Promise<void>;
+  addPlano: (plano: NovoPlano) => Promise<void>;
   updatePlano: (id: string, plano: Plano) => Promise<void>;
   deletePlano: (id: string) => Promise<void>;
 }
@@ -125,7 +128,7 @@ const mapBackendToFrontend = (backendPlan: BackendPlan, modalities: Modality[]):
 };
 
 // Função para mapear plano do frontend para backend
-const mapFrontendToBackend = (frontendPlan: Plano, modalities: Modality[]): CreatePlanData => {
+const mapFrontendToBackend = (frontendPlan: NovoPlano, modalities: Modality[]): CreatePlanData => {
   // Busca modalityId pelo nome da categoria ou usa o modalityId direto
   let modalityId = frontendPlan.modalityId;
   if (!modalityId) {
@@ -282,11 +285,11 @@ export const DataProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   };
 
   // Adiciona plano (cache híbrido)
-  const addPlano = async (plano: Plano) => {
+  const addPlano = async (plano: NovoPlano) => {
     const tempId = `temp-${Date.now()}`;
     try {
       // 1. Atualiza cache local com id temporário (para evitar warning de key prop)
-      setPlanos(prev => [...prev, { ...plano, id: tempId }]);
+      setPlanos(prev => [...prev, { ...plano, id: tempId, ativo: plano.ativo ?? 'true' }]);
 
       // 2. Mapeia para formato do backend e salva
       const backendData = mapFrontendToBackend(plano, modalities);

@@ -332,10 +332,10 @@ export interface UpdatePaymentInput {
   status: string;
 }
 
-// Treinador
+// Treinador (as telas usam "nome", como nos outros cadastros)
 export interface Trainer {
   id?: string;
-  name: string;
+  nome: string;
   [key: string]: unknown;
 }
 

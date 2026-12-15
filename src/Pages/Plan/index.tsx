@@ -37,17 +37,21 @@ import {
 import { ConfirmModal } from '../../Components/Modals/ConfirmModal';
 import { validarCampoObrigatorio, validarValorPositivo } from '../../utils/validations';
 
+// Plano da lista (vem do DataContext, já salvo no backend)
 interface Plano {
-  id?: string;         // Opcional - gerado pelo backend
+  id: string;
   nome: string;
   descricao: string;
   valorCentavos: string;
   intervalo: string;
   diasTeste: string;
-  ativo?: string;      // Opcional - gerado pelo backend
+  ativo: string;
   categoria: string;
   modalityId?: string; // Opcional - usado internamente
 }
+
+// Plano criado no formulário: o id e o status são gerados pelo backend
+type NovoPlano = Omit<Plano, 'id' | 'ativo'> & Partial<Pick<Plano, 'id' | 'ativo'>>;
 
 const Plan: React.FC = () => {
   const { planos, membros, loading, addPlano, updatePlano, deletePlano } = useData();
@@ -63,12 +67,13 @@ const Plan: React.FC = () => {
     valorCentavos: '',
     intervalo: '',
     diasTeste: '',
+    ativo: '',
     categoria: ''
   });
   
   const [errors, setErrors] = useState<{[key: string]: string}>({});
 
-  const handleAdicionarPlano = async (novoPlano: Plano) => {
+  const handleAdicionarPlano = async (novoPlano: NovoPlano) => {
     try {
       await addPlano(novoPlano);
       showSuccess('Plano criado com sucesso!');
@@ -117,6 +122,7 @@ const Plan: React.FC = () => {
       valorCentavos: '',
       intervalo: '',
       diasTeste: '',
+      ativo: '',
       categoria: ''
     });
     setErrors({});

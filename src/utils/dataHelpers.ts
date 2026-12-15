@@ -2,16 +2,15 @@
 // 🔍 HELPERS DE BUSCA DE DADOS
 // ========================================
 
+// Só os campos usados aqui, para aceitar qualquer plano ou membro do app
 interface Plano {
   id: string;
   nome: string;
-  [key: string]: unknown;
 }
 
 interface Membro {
   id: string;
   name: string;
-  [key: string]: unknown;
 }
 
 export const getNomePlano = (idPlano: string, planos: Plano[]): string => {

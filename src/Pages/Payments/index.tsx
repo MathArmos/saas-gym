@@ -170,20 +170,8 @@ function Payments() {
     const handleMarcarPago = async () => {
         if (!pagamentoSelecionado) return;
         try {
-            const agora = new Date().toISOString();
-            await updatePagamento(pagamentoSelecionado.id, {
-                ...pagamentoSelecionado,
-                status: 'pago',
-                dataPagamento: agora,
-                historico: [
-                    ...pagamentoSelecionado.historico,
-                    {
-                        data: agora,
-                        acao: 'Pagamento confirmado manualmente',
-                        usuario: 'Admin'
-                    }
-                ]
-            });
+            // A API registra a data e o responsável pela baixa
+            await updatePagamento(pagamentoSelecionado.id, { status: 'pago' });
             await carregarDados();
             showSuccess('Pagamento marcado como pago!');
         } catch (error) {
@@ -196,19 +184,7 @@ function Payments() {
     const handleCancelar = async () => {
         if (!pagamentoSelecionado) return;
         try {
-            const agora = new Date().toISOString();
-            await updatePagamento(pagamentoSelecionado.id, {
-                ...pagamentoSelecionado,
-                status: 'cancelado',
-                historico: [
-                    ...pagamentoSelecionado.historico,
-                    {
-                        data: agora,
-                        acao: 'Cobrança cancelada',
-                        usuario: 'Admin'
-                    }
-                ]
-            });
+            await updatePagamento(pagamentoSelecionado.id, { status: 'cancelado' });
             await carregarDados();
             showSuccess('Cobrança cancelada!');
         } catch (error) {
@@ -221,18 +197,8 @@ function Payments() {
     const handleReenviar = async () => {
         if (!pagamentoSelecionado) return;
         try {
-            const agora = new Date().toISOString();
-            await updatePagamento(pagamentoSelecionado.id, {
-                ...pagamentoSelecionado,
-                historico: [
-                    ...pagamentoSelecionado.historico,
-                    {
-                        data: agora,
-                        acao: 'Cobrança reenviada',
-                        usuario: 'Admin'
-                    }
-                ]
-            });
+            // Status sem mudança: updatePagamento reenvia a notificação
+            await updatePagamento(pagamentoSelecionado.id, { status: pagamentoSelecionado.status });
             await carregarDados();
             showSuccess('Cobrança reenviada com sucesso!');
         } catch (error) {
