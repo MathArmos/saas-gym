@@ -1,79 +1,68 @@
-# React + TypeScript + Vite
+# SaaS de gestão de academias — Front-end
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Front-end do SaaS de gestão de academias: painel com indicadores e metas, alunos, planos e modalidades, e pagamentos. Consome a API do repositório [saas-gym-backend](https://github.com/MathArmos/saas-gym-backend).
 
-Currently, two official plugins are available:
+> **Status:** o cliente desistiu no meio do projeto, e o sistema nunca foi usado. Detalhes em [Status](#status).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Telas
 
-## React Compiler
+| Tela | O que faz | Dados |
+|---|---|---|
+| Login | Entrada do administrador da plataforma, que escolhe a academia | API |
+| Início | Indicadores do mês, gráficos (Recharts) e metas da academia | API |
+| Alunos | Cadastro, edição e cancelamento; o cadastro pode levar o cartão de crédito para a cobrança no Asaas | API |
+| Planos | Planos e modalidades: cadastro, edição e arquivamento | API |
+| Pagamentos | Lista, detalhes, histórico, baixa manual, cancelamento e reenvio da cobrança | API |
+| Professores | Cadastro e edição na tela | Sem back-end: as funções da API são `TODO` e os dados não são gravados |
+| Relatórios | Tipos de relatório e filtro por período, com o botão de gerar desativado | Não implementado |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Arquitetura
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-
-    // ✅ Desativa avisos "declared but its value is never read"
-    rules: {
-      '@typescript-eslint/no-unused-vars': 'off',
-    },
-  },
-])
-
+```mermaid
+flowchart LR
+    U[Usuário] --> R[React Router]
+    R --> P[Telas]
+    P --> C[Contextos: sessão, academia, dados e tema]
+    C --> A[src/axios.ts]
+    A -->|REST com JWT| API[API do SaaS]
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Decisões técnicas
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| Decisão | Motivo |
+|---|---|
+| Uma camada de chamadas à API (`src/axios.ts`) que converte os dados da API para o formato das telas | As telas não conhecem os nomes dos campos da API, e uma mudança no contrato fica num lugar só. |
+| Contexto da academia selecionada (`TenantContext`) | O administrador da plataforma escolhe a academia uma vez, e todas as chamadas levam o `tenantId` dela. |
+| Contexto de dados (`DataContext`) compartilhado por alunos, planos e pagamentos | As três telas usam os mesmos alunos, planos e modalidades, carregados uma vez. |
+| styled-components com tema claro e escuro | Os estilos ficam junto de cada tela, e o tema troca sem recarregar a página. |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Stack
+
+React 19, Vite 7, TypeScript, React Router 7, styled-components, Axios, Recharts, React Toastify.
+
+## Como rodar localmente
+
+Pré-requisito: a [API](https://github.com/MathArmos/saas-gym-backend) rodando em `localhost:3000`, com o seed aplicado.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
 ```
+
+O front chama a API em `http://localhost:3000/api` (`src/axios.ts`). O seed da API cria o administrador `admin@academia.example` com a senha `Admin@123`.
+
+## Build e qualidade
+
+<!-- PENDENTE: atualizar se as correções da academia forem aprovadas -->
+- `npm run build` roda `tsc -b` antes do Vite e hoje falha com 34 erros de tipo. O bundle sai com `npx vite build`, que não checa tipos.
+- `npm run lint` roda o ESLint.
+- O front-end não tem testes automatizados. Os testes do projeto estão na API.
+
+## Status
+
+- Projeto independente, de 11/2025 a 03/2026, para uma academia. O cliente desistiu no meio do projeto, e o sistema nunca foi usado.
+- As telas de início, alunos, planos e pagamentos usam a API. Professores não tem back-end, e relatórios não foi implementado.
+- O login entra sempre como administrador da plataforma; o login de administrador da academia existe na API, mas não no front.
+- A academia, as pessoas e os dados deste repositório são fictícios.
+- Este repositório é uma cópia do repositório de trabalho, com o histórico filtrado: saíram o mock de dados (`db.json`) e o nome real da academia.
+- Usei o Claude Code no desenvolvimento; os commits feitos com ele têm o trailer `Co-Authored-By: Claude`.
