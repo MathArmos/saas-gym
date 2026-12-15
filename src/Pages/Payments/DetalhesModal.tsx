@@ -52,21 +52,21 @@ export const DetalhesModal: React.FC<DetalhesModalProps> = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pago':
-        return <Badge variant="success">Pago</Badge>;
+        return <Badge $variant="success">Pago</Badge>;
       case 'pendente':
-        return <Badge variant="warning">Pendente</Badge>;
+        return <Badge $variant="warning">Pendente</Badge>;
       case 'atrasado':
-        return <Badge variant="error">Atrasado</Badge>;
+        return <Badge $variant="error">Atrasado</Badge>;
       case 'cancelado':
-        return <Badge variant="neutral">Cancelado</Badge>;
+        return <Badge $variant="neutral">Cancelado</Badge>;
       default:
-        return <Badge variant="info">{status}</Badge>;
+        return <Badge $variant="info">{status}</Badge>;
     }
   };
 
   return (
     <PopupOverlay $isOpen={isOpen} onClick={onClose}>
-      <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
+      <PopupContainer $size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <PopupTitle>Detalhes do Pagamento</PopupTitle>
           <PopupCloseButton onClick={onClose}>×</PopupCloseButton>

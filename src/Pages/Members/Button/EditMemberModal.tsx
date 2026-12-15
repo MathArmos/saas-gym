@@ -54,11 +54,11 @@ const EditMemberModal: React.FC<EditMemberModalProps> = ({ isOpen, member, onClo
 
   return (
     <PopupOverlay $isOpen={isOpen} onClick={onClose}>
-      <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
+      <PopupContainer $size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
             <PopupTitle>Editar Membro</PopupTitle>
-            <Badge variant="info">EDIT</Badge>
+            <Badge $variant="info">EDIT</Badge>
           </div>
           <PopupCloseButton onClick={onClose}>×</PopupCloseButton>
         </PopupHeader>

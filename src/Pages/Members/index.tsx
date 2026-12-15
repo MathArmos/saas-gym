@@ -258,7 +258,7 @@ function Members() {
                             <DataItem>{membro.name}</DataItem>
                             <DataItem>{getNomePlanoLocal(membro.idPlan)}</DataItem>
                             <DataItem>
-                                <Badge variant={getStatusBadgeVariant(membro.status)}>
+                                <Badge $variant={getStatusBadgeVariant(membro.status)}>
                                     {formatStatus(membro.status)}
                                 </Badge>
                             </DataItem>

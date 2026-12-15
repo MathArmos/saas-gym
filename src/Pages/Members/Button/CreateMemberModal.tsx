@@ -60,7 +60,7 @@ const CreateMemberModal: React.FC<CreateMemberModalProps> = ({ isOpen, onClose, 
   return (
     <>
       <PopupOverlay $isOpen={isOpen} onClick={onClose}>
-        <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
+        <PopupContainer $size="medium" onClick={(e) => e.stopPropagation()}>
           <PopupHeader>
             <PopupTitle>Cadastrar Membro</PopupTitle>
             <PopupCloseButton onClick={onClose}>×</PopupCloseButton>

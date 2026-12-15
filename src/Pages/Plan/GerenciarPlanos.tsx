@@ -139,7 +139,7 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
         onClick={handleClosePopup}
       >
         <PopupContainer 
-          size="medium" 
+          $size="medium" 
           onClick={(e) => e.stopPropagation()}
         >
           <PopupHeader>
@@ -265,10 +265,10 @@ const GerenciarPlanos: React.FC<GerenciarPlanosProps> = ({ onSalvar }) => {
           </PopupBody>
 
           <PopupFooter>
-            <PopupButton variant="secondary" onClick={handleClosePopup}>
+            <PopupButton $variant="secondary" onClick={handleClosePopup}>
               Cancelar
             </PopupButton>
-            <PopupButton variant="primary" onClick={handleSave}>
+            <PopupButton $variant="primary" onClick={handleSave}>
               Salvar
             </PopupButton>
           </PopupFooter>

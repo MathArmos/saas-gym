@@ -23,7 +23,7 @@ export const TableActionButtons: React.FC<TableActionButtonsProps> = ({
     <ActionsContainer className="actions">
       {showEdit && onEdit && (
         <ActionButton 
-          variant="edit" 
+          $variant="edit" 
           onClick={onEdit}
           title="Editar"
         >
@@ -33,7 +33,7 @@ export const TableActionButtons: React.FC<TableActionButtonsProps> = ({
       
       {showArchive && onArchive && (
         <ActionButton 
-          variant="archive" 
+          $variant="archive" 
           onClick={onArchive}
           title="Arquivar"
         >
@@ -43,7 +43,7 @@ export const TableActionButtons: React.FC<TableActionButtonsProps> = ({
       
       {showDelete && onDelete && (
         <ActionButton 
-          variant="delete" 
+          $variant="delete" 
           onClick={onDelete}
           title="Excluir"
         >

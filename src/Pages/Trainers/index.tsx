@@ -398,7 +398,7 @@ function Trainers() {
                             </FormField>
                         </PopupBody>
                         <PopupFooter>
-                            <Button variant="secondary" onClick={() => {
+                            <Button $variant="secondary" onClick={() => {
                                 setIsCreateModalOpen(false);
                                 resetForm();
                             }}>
@@ -507,7 +507,7 @@ function Trainers() {
                             </FormField>
                         </PopupBody>
                         <PopupFooter>
-                            <Button variant="secondary" onClick={() => {
+                            <Button $variant="secondary" onClick={() => {
                                 setIsEditModalOpen(false);
                                 setTreinadorEditando(null);
                                 resetForm();

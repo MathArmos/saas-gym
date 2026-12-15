@@ -61,7 +61,7 @@ export const HistoricoModal: React.FC<HistoricoModalProps> = ({
 
   return (
     <PopupOverlay $isOpen={isOpen} onClick={onClose}>
-      <PopupContainer size="medium" onClick={(e) => e.stopPropagation()}>
+      <PopupContainer $size="medium" onClick={(e) => e.stopPropagation()}>
         <PopupHeader>
           <PopupTitle>Histórico - {nomeMembro}</PopupTitle>
           <PopupCloseButton onClick={onClose}>×</PopupCloseButton>
@@ -78,7 +78,7 @@ export const HistoricoModal: React.FC<HistoricoModalProps> = ({
                 const { icon, variant } = getIconeVariante(item.acao);
                 return (
                   <TimelineItem key={index}>
-                    <TimelineDot variant={variant}>{icon}</TimelineDot>
+                    <TimelineDot $variant={variant}>{icon}</TimelineDot>
                     <TimelineContent>
                       <TimelineTitle>{item.acao}</TimelineTitle>
                       <TimelineDescription>Por: {item.usuario}</TimelineDescription>
